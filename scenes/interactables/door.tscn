@@ -1,0 +1,30 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/door.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/Door_A.gltf" id="2"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3"]
+
+[sub_resource type="BoxShape3D" id="Panel"]
+size = Vector3(1.6, 2.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="Zone"]
+size = Vector3(2.4, 3, 4)
+
+[node name="Door" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Hinge" type="AnimatableBody3D" parent="."]
+
+[node name="Model" parent="Hinge" instance=ExtResource("2")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.4, 0)
+shape = SubResource("Panel")
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("3")
+prompt = "abrir la puerta"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.5, 0)
+shape = SubResource("Zone")

@@ -1,0 +1,79 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/auto_collision.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/Floor.gltf" id="2"]
+[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/Wall.gltf" id="3"]
+[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/Wall_Doorway.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/Wall_Window_Closed.gltf" id="5"]
+[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/table_medium.gltf" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/door.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/book.tscn" id="8"]
+
+[node name="House" type="Node3D"]
+
+[node name="Structure" type="Node3D" parent="."]
+script = ExtResource("1")
+
+[node name="Floor1" parent="Structure" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.45, -2)
+
+[node name="Floor2" parent="Structure" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.45, -2)
+
+[node name="Floor3" parent="Structure" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.45, 2)
+
+[node name="Floor4" parent="Structure" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.45, 2)
+
+[node name="Roof1" parent="Structure" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, -2)
+
+[node name="Roof2" parent="Structure" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, -2)
+
+[node name="Roof3" parent="Structure" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, 2)
+
+[node name="Roof4" parent="Structure" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, 2)
+
+[node name="FrontDoorway" parent="Structure" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4)
+
+[node name="FrontWindow" parent="Structure" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4)
+
+[node name="Back1" parent="Structure" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -4)
+
+[node name="Back2" parent="Structure" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -4)
+
+[node name="Left1" parent="Structure" instance=ExtResource("3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, -2)
+
+[node name="Left2" parent="Structure" instance=ExtResource("5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 2)
+
+[node name="Right1" parent="Structure" instance=ExtResource("5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4, 0, -2)
+
+[node name="Right2" parent="Structure" instance=ExtResource("3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4, 0, 2)
+
+[node name="Table" parent="Structure" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+
+[node name="Door" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, 4)
+
+[node name="Book" parent="." instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -2)
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -1)
+light_color = Color(1, 0.85, 0.65, 1)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 9.0

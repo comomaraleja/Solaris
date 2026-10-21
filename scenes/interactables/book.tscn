@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/pickup.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Adventurers_2.0_FREE/Assets/gltf/spellbook_closed.gltf" id="2"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3"]
+
+[sub_resource type="SphereShape3D" id="Zone"]
+radius = 1.8
+
+[node name="Book" type="Node3D"]
+script = ExtResource("1")
+item_id = "libro"
+display_name = "el libro"
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.147, 0)
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("Zone")
