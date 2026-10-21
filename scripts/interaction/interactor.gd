@@ -3,6 +3,9 @@ extends Area3D
 ## Va como hijo del jugador. Detecta las zonas Interactable que lo tocan,
 ## elige la más cercana, muestra "Presioná E" y la activa al apretar E.
 
+## Se emite justo después de activar un Interactable.
+signal interacted(target: Interactable)
+
 var target: Interactable
 
 
@@ -24,6 +27,7 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and target:
 		target.interact(get_parent())
+		interacted.emit(target)
 		get_viewport().set_input_as_handled()
 
 
