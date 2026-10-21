@@ -1,0 +1,28 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Archivos de sistema (macOS / Windows)
+.DS_Store
+desktop.ini
+Thumbs.db
+
+# --- Assets placeholder: archivos de los packs que el juego no usa ---
+# Formatos duplicados: Godot usa solo las versiones glTF (estas carpetas tienen .gdignore).
+Placeholders/*/Assets/fbx/
+Placeholders/*/Assets/fbx(unity)/
+Placeholders/*/Assets/obj/
+Placeholders/*/Animations/fbx/
+Placeholders/*/Characters/fbx/
+Placeholders/Stylized Nature MegaKit*/FBX/
+Placeholders/Stylized Nature MegaKit*/FBX (Unity)/
+Placeholders/Stylized Nature MegaKit*/OBJ/
+# Texturas para los FBX/OBJ (los glTF traen las suyas al lado o embebidas).
+Placeholders/*/Textures/
+# Escenas de ejemplo, imágenes de vista previa y accesos directos web de los packs.
+Placeholders/*/Samples/
+Placeholders/Free 3D Modular*/Sample */
+Placeholders/*/Preview_*.jpg*
+Placeholders/*/contents.png*
+Placeholders/*/sample.png*
+*.url
