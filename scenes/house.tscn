@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/Wall_Window_Closed.gltf" id="5"]
 [ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/table_medium.gltf" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/door.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/book.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/book.tscn" id="8"]
 
 [node name="House" type="Node3D"]
 

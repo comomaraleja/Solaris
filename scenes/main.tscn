@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://cxcp8iulbd4xs"]
+[gd_scene load_steps=21 format=3 uid="uid://cxcp8iulbd4xs"]
 
 [ext_resource type="PackedScene" uid="uid://bsqwwskwe3bud" path="res://scenes/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/props/tree_common.tscn" id="2"]
@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://scenes/house.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/npc.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/test_cube.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/mushroom.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/gold_nugget.tscn" id="14"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.32, 0.55, 0.85, 1)
@@ -68,6 +70,20 @@ transform = Transform3D(0.894427, 0, -0.447214, 0, 1, 0, 0.447214, 0, 0.894427, 
 
 [node name="TestCube" parent="." instance=ExtResource("12")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
+
+[node name="Pickups" type="Node3D" parent="."]
+
+[node name="Mushroom1" parent="Pickups" instance=ExtResource("13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, 8.5)
+
+[node name="Mushroom2" parent="Pickups" instance=ExtResource("13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -24)
+
+[node name="GoldNugget1" parent="Pickups" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -13.5)
+
+[node name="GoldNugget2" parent="Pickups" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0, 13.5)
 
 [node name="Trees" type="Node3D" parent="."]
 

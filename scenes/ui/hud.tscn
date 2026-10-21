@@ -68,5 +68,30 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.08, 0.09, 0.12, 1)
 theme_override_font_sizes/font_size = 18
 
+[node name="Inventory" type="PanelContainer" parent="."]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 240.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Panel_dark")
+
+[node name="VBox" type="VBoxContainer" parent="Inventory"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Inventory/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+text = "Inventario (0)"
+
+[node name="Items" type="Label" parent="Inventory/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Vacío"
+
 [node name="MessageTimer" type="Timer" parent="."]
 one_shot = true
