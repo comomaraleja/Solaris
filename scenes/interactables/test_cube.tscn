@@ -1,0 +1,28 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/test_cube.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/Cube_Prototype_Small.gltf" id="2"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3"]
+
+[sub_resource type="BoxShape3D" id="Box"]
+
+[sub_resource type="SphereShape3D" id="Zone"]
+radius = 2.0
+
+[node name="TestCube" type="StaticBody3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("Box")
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("3")
+prompt = "probar el cubo"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("Zone")

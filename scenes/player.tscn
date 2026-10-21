@@ -1,13 +1,17 @@
-[gd_scene load_steps=5 format=3 uid="uid://bsqwwskwe3bud"]
+[gd_scene load_steps=6 format=3 uid="uid://bsqwwskwe3bud"]
 
 [ext_resource type="Script" uid="uid://c7jkrulq4vfih" path="res://scripts/player.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://co6tdoxmh85cv" path="res://Placeholders/KayKit_Adventurers_2.0_FREE/Characters/gltf/Rogue_Hooded.glb" id="2_g2els"]
+[ext_resource type="Script" path="res://scripts/interaction/interactor.gd" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 height = 2.4
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_cam"]
 radius = 0.2
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interactor"]
+radius = 0.4
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1")
@@ -31,3 +35,10 @@ margin = 0.2
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+
+[node name="Interactor" type="Area3D" parent="."]
+script = ExtResource("3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_interactor")

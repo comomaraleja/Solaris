@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://cxcp8iulbd4xs"]
+[gd_scene load_steps=17 format=3 uid="uid://cxcp8iulbd4xs"]
 
 [ext_resource type="PackedScene" uid="uid://bsqwwskwe3bud" path="res://scenes/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/props/tree_common.tscn" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://dkctxxlmcgwms" path="res://Placeholders/Stylized Nature MegaKit[Standard]/glTF/Bush_Common_Flowers.gltf" id="7"]
 [ext_resource type="PackedScene" uid="uid://bqp8xe6vqsx28" path="res://Placeholders/Stylized Nature MegaKit[Standard]/glTF/Grass_Common_Tall.gltf" id="8"]
 [ext_resource type="PackedScene" uid="uid://b2tj1o6b2xhx8" path="res://Placeholders/Stylized Nature MegaKit[Standard]/glTF/Flower_3_Group.gltf" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/test_cube.tscn" id="12"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.32, 0.55, 0.85, 1)
@@ -56,6 +57,9 @@ mesh = SubResource("Ground_mesh")
 shape = SubResource("Ground_shape")
 
 [node name="Player" parent="." instance=ExtResource("1")]
+
+[node name="TestCube" parent="." instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
 
 [node name="Trees" type="Node3D" parent="."]
 
