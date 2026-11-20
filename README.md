@@ -1,12 +1,12 @@
 # Solaris
 
-Juego 3D en tercera persona hecho con **Godot 4.5** y **GDScript**.
+Juego 3D en tercera persona hecho con **Godot 4.7** y **GDScript**.
 
 Por ahora es un prototipo: un mundo de prueba con un personaje que se mueve, un sistema de interacción genérico y una misión de recolección (un NPC te pide ítems repartidos por el mapa y dentro de una casa).
 
 ## Cómo abrir el proyecto
 
-1. Instalá **Godot 4.5.1** (versión estándar, no la .NET): https://godotengine.org/download
+1. Instalá **Godot 4.7** (cualquier 4.7.x; versión estándar, no la .NET): https://godotengine.org/download
 2. Cloná el repo:
    ```bash
    git clone https://github.com/comomaraleja/Solaris.git
