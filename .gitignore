@@ -26,3 +26,10 @@ Placeholders/*/Preview_*.jpg*
 Placeholders/*/contents.png*
 Placeholders/*/sample.png*
 *.url
+
+# --- Build step y doc (ver docs/SPEC-arquitectura-contenido.md) ---
+# build/ se genera; solo se versiona el .gdignore para que Godot no lo importe.
+build/*
+!build/.gdignore
+node_modules/
+.next/

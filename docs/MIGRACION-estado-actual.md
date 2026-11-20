@@ -9,9 +9,9 @@
 
 - [x] **La spec y este documento estaban fuera del repo.** Movidos a `docs/`.
 - [x] **README desactualizado:** decía Godot 4.5.1; el proyecto ya está en 4.7 (commit `59d44d8`).
-- [ ] **Crear carpetas de la spec:** `content/` (con `items/`, `npcs/`, `quests/`, `zones/`, `scenarios/`, `dialogue/`), `scripts/content/`, `scripts/devlink/`, `tools/`, `docs-site/`.
-- [ ] **`.gdignore`** (vacío) en `docs-site/`, `tools/validate/` y `build/`. Hoy no existe ninguno en el repo.
-- [ ] **`.gitignore`:** agregar `build/`, `node_modules/` y la salida de Next (`.next/`).
+- [x] **Crear carpetas de la spec:** `content/` (con `items/`, `npcs/`, `quests/`, `zones/`, `scenarios/`, `dialogue/`), `scripts/content/`, `scripts/devlink/`, `tools/`, `docs-site/`.
+- [x] **`.gdignore`** (vacío) en `docs-site/`, `tools/validate/` y `build/`. Hoy no existe ninguno en el repo.
+- [x] **`.gitignore`:** agregar `build/`, `node_modules/` y la salida de Next (`.next/`).
 - [ ] **CI:** no hay `.github/`. Crear el workflow de PR con los pasos de la sección 8 de la spec (empezando por el paso 1: `godot --headless --import` + export).
 - [ ] **README:** documentar la estructura nueva y el flujo para agregar contenido (reemplaza la sección "Inventario", que hoy explica `ITEM_NAMES`).
 - [ ] Decidir **D8** (modelos en `Placeholders/` vs `assets/models/`).
