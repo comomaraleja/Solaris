@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://y6a58w4fsn0s"]
+
+[ext_resource type="PackedScene" path="res://Placeholders/Stylized Nature MegaKit[Standard]/glTF/Mushroom_Common.gltf" id="1_7alrs"]
+[ext_resource type="Script" path="res://scripts/content/item_data.gd" id="2_6mvt0"]
+
+[resource]
+script = ExtResource("2_6mvt0")
+pickup_phrase = "un hongo"
+model = ExtResource("1_7alrs")
+id = &"item.hongo"
+display_name = "Hongo"
+description = "Un hongo del bosque."

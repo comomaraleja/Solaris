@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="QuestData" format=3 uid="uid://diaow4j4l5e1n"]
+
+[ext_resource type="Resource" path="res://content/npcs/maga.tres" id="1_q1dfo"]
+[ext_resource type="Script" path="res://scripts/content/item_stack.gd" id="2_tl640"]
+[ext_resource type="Script" path="res://scripts/content/quest_data.gd" id="3_i5ocy"]
+[ext_resource type="Script" path="res://scripts/content/quest_step.gd" id="4_8asaj"]
+[ext_resource type="Resource" path="res://content/items/libro.tres" id="5_r6oli"]
+[ext_resource type="Resource" path="res://content/items/hongo.tres" id="6_jjmv5"]
+[ext_resource type="Resource" path="res://content/items/pepita.tres" id="7_t1ee8"]
+[ext_resource type="Resource" path="res://content/zones/bosque.tres" id="8_lw2p0"]
+
+[sub_resource type="Resource" id="Resource_jcsjf"]
+script = ExtResource("4_8asaj")
+step_id = &"hablar_maga"
+set_flags = Array[StringName]([&"hechizo_conocido"])
+
+[sub_resource type="Resource" id="Resource_kbvcd"]
+script = ExtResource("2_tl640")
+item = ExtResource("5_r6oli")
+
+[sub_resource type="Resource" id="Resource_agjkd"]
+script = ExtResource("2_tl640")
+item = ExtResource("6_jjmv5")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_dpk6i"]
+script = ExtResource("2_tl640")
+item = ExtResource("7_t1ee8")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_l4ish"]
+script = ExtResource("4_8asaj")
+step_id = &"entregar_ingredientes"
+requires_flags = Array[StringName]([&"hechizo_conocido"])
+requires_items = Array[ExtResource("2_tl640")]([SubResource("Resource_kbvcd"), SubResource("Resource_agjkd"), SubResource("Resource_dpk6i")])
+set_flags = Array[StringName]([&"hechizo_listo"])
+
+[resource]
+script = ExtResource("3_i5ocy")
+giver = ExtResource("1_q1dfo")
+zone = ExtResource("8_lw2p0")
+steps = Array[ExtResource("4_8asaj")]([SubResource("Resource_jcsjf"), SubResource("Resource_l4ish")])
+id = &"quest.ingredientes_hechizo"
+display_name = "Ingredientes para un hechizo"
+description = "La maga necesita su libro, hongos y pepitas de oro."

@@ -36,7 +36,9 @@ scenes/
     pickups/            Ítems que se pueden agarrar
   props/                Árboles y rocas con colisión
   ui/hud.tscn           Interfaz: inventario, aviso "Presioná E" y diálogos
+content/                Ítems, NPCs, quests y zonas (Resources .tres)
 scripts/
+  content/              Clases de contenido (ItemData, QuestData...) y el autoload Content
   player.gd             Movimiento, cámara y animaciones del jugador
   game_state.gd         Estado global (autoload): el inventario
   kaykit_animations.gd  Carga las animaciones del pack KayKit en un personaje
@@ -68,15 +70,22 @@ El **Interactor** del jugador detecta el objeto más cercano, muestra el aviso y
 
 ### Inventario
 
-`GameState` es un autoload accesible desde cualquier script:
+`GameState` es un autoload accesible desde cualquier script. Los ítems se identifican por su id (`item.<slug>`):
 
 ```gdscript
-GameState.add_item("hongo")       # suma 1
-GameState.get_count("hongo")      # cuántos hay
-GameState.has_item("hongo", 2)    # ¿hay al menos 2?
+GameState.add_item(&"item.hongo")       # suma 1
+GameState.get_count(&"item.hongo")      # cuántos hay
+GameState.has_item(&"item.hongo", 2)    # ¿hay al menos 2?
 ```
 
-Para agregar un tipo de ítem nuevo: sumalo a `ITEM_NAMES` en `scripts/game_state.gd` y creá su escena en `scenes/interactables/pickups/` (podés duplicar una existente y cambiar el modelo y el `item_id`).
+### Contenido
+
+Los ítems, personajes, quests y zonas son archivos `.tres` en `content/`, editables en el Inspector de Godot. El autoload `Content` los carga al arrancar: `Content.get_entity(&"item.hongo")`. La arquitectura completa está en `docs/SPEC-arquitectura-contenido.md`.
+
+Para agregar un tipo de ítem nuevo:
+
+1. En `content/items/`, clic derecho > **Nuevo recurso** > `ItemData`, y completá `id` (`item.<slug>`), nombre y frase para el aviso ("el libro", "un hongo").
+2. Duplicá una escena de `scenes/interactables/pickups/`, cambiá el modelo y asignale el ítem en el Inspector.
 
 ## Trabajar en equipo
 

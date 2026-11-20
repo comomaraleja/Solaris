@@ -20,16 +20,17 @@
 
 Hoy el contenido vive en scripts y en propiedades de escenas.
 
-- [ ] **Ítems:** `GameState.ITEM_NAMES` (`libro`, `hongo`, `pepita`) → tres `ItemData` en `content/items/`.
+- [x] **Ítems:** `GameState.ITEM_NAMES` (`libro`, `hongo`, `pepita`) → tres `ItemData` en `content/items/`.
   - Los IDs actuales no tienen prefijo: pasan a `item.libro`, `item.hongo`, `item.pepita`.
   - Hoy conviven dos nombres por ítem: `ITEM_NAMES` ("Libro") y `display_name` del pickup ("el libro", "un hongo"). Los dos entran en `ItemData` (por ejemplo `display_name` y una frase para el aviso de recoger), porque en español el artículo depende del ítem.
-- [ ] **Pickups** (`book.tscn`, `mushroom.tscn`, `gold_nugget.tscn`): reemplazar `item_id: String` y `display_name` por `@export var item: ItemData`.
-- [ ] **NPC** (`npc.gd`): hoy `wanted_items` (`{"libro": 1, "hongo": 2, "pepita": 2}`) y los tres textos (`quest_text`, `missing_text`, `thanks_text`) son exports del nodo, y la lógica de la quest está dentro del script del NPC.
+- [x] **Pickups** (`book.tscn`, `mushroom.tscn`, `gold_nugget.tscn`): reemplazar `item_id: String` y `display_name` por `@export var item: ItemData`.
+- [ ] **NPC** (`npc.gd`) — hecho: `NpcData`, `QuestData` y los ítems pedidos (`required_items()`); falta mover los textos a diálogo (D2): hoy `wanted_items` (`{"libro": 1, "hongo": 2, "pepita": 2}`) y los tres textos (`quest_text`, `missing_text`, `thanks_text`) son exports del nodo, y la lógica de la quest está dentro del script del NPC.
   - Crear `NpcData` para el personaje y `QuestData` con sus pasos y `ItemStack`.
   - Los textos pasan a diálogo (D2) y `npc.gd` consulta la quest en vez de contener la lógica.
+  - Tampoco se movió todavía `_talked` (sección 3).
   - **La spec ya contempla cantidades** (`ItemStack`), porque esta quest pide 2 hongos y 2 pepitas.
-- [ ] **Autoload `Content`** que cargue `res://content/` y exponga `get_entity(id)`, y registrarlo en `project.godot`.
-- [ ] **Clases `Resource`:** `ContentEntity`, `ItemData`, `NpcData`, `QuestData`, `QuestStep`, `ItemStack`, `ZoneData`, `ScenarioData`.
+- [x] **Autoload `Content`** que cargue `res://content/` y exponga `get_entity(id)`, y registrarlo en `project.godot`.
+- [x] **Clases `Resource`:** `ContentEntity`, `ItemData`, `NpcData`, `QuestData`, `QuestStep`, `ItemStack`, `ZoneData`, `ScenarioData`.
 - [ ] Decidir **D2** (Dialogue Manager) antes de migrar los textos del NPC.
 
 ## 3. Estado de juego y mundo

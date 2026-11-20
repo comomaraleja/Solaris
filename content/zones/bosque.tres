@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ZoneData" format=3 uid="uid://bqovw3gngt1au"]
+
+[ext_resource type="Script" path="res://scripts/content/zone_data.gd" id="1_fcfnr"]
+
+[resource]
+script = ExtResource("1_fcfnr")
+id = &"zone.bosque"
+display_name = "Bosque"

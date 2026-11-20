@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/interaction/npc.gd" id="1"]
 [ext_resource type="PackedScene" path="res://Placeholders/KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb" id="2"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3"]
+[ext_resource type="Resource" uid="uid://diaow4j4l5e1n" path="res://content/quests/ingredientes_hechizo.tres" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 height = 2.4
@@ -12,6 +13,7 @@ radius = 2.5
 
 [node name="NPC" type="StaticBody3D"]
 script = ExtResource("1")
+quest = ExtResource("4")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)

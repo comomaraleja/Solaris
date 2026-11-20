@@ -1,16 +1,16 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/interaction/pickup.gd" id="1"]
 [ext_resource type="PackedScene" path="res://Placeholders/KayKit_ResourceBits_1.0_FREE/Assets/gltf/Gold_Nugget_Large.gltf" id="2"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3"]
+[ext_resource type="Resource" uid="uid://b28b76ir62ewt" path="res://content/items/pepita.tres" id="4"]
 
 [sub_resource type="SphereShape3D" id="Zone"]
 radius = 1.8
 
 [node name="GoldNugget" type="Node3D"]
 script = ExtResource("1")
-item_id = "pepita"
-display_name = "una pepita de oro"
+item = ExtResource("4")
 
 [node name="Model" parent="." instance=ExtResource("2")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0.6, 0)

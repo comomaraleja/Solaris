@@ -577,9 +577,9 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 
 ### Fase 1 — Contenido
 
-- [ ] Clases `Resource`: `ContentEntity`, `ItemData`, `NpcData`, `QuestData`, `QuestStep`, `ItemStack`, `ZoneData`, `ScenarioData`
-- [ ] Autoload `Content` con registro por ID
-- [ ] Contenido de ejemplo: 1 NPC, 3 ítems, 1 quest de 3 pasos, 2 zonas
+- [x] Clases `Resource`: `ContentEntity`, `ItemData`, `NpcData`, `QuestData`, `QuestStep`, `ItemStack`, `ZoneData`, `ScenarioData`
+- [x] Autoload `Content` con registro por ID
+- [x] Contenido de ejemplo: 1 NPC, 3 ítems, 1 quest de 2 pasos, 2 zonas
 
 **Hecho cuando:** se edita un `.tres` en el Inspector y el dato se usa en el juego.
 

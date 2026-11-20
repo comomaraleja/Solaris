@@ -8,8 +8,8 @@ extends StaticBody3D
 ##   │  └─ Mage          → el modelo
 ##   └─ Interactable     → la zona donde aparece "Presioná E para hablar"
 
-## Los ítems que pide: id → cantidad. Los ids tienen que coincidir con los item_id de los pickups.
-@export var wanted_items := {"libro": 1, "hongo": 2, "pepita": 2}
+## La quest que da este NPC (content/quests/). Sus pasos definen qué ítems pide.
+@export var quest: QuestData
 ## Lo que dice la primera vez que le hablás.
 @export_multiline var quest_text := "¡Hola! Necesito ingredientes para un hechizo. Dejé mi libro sobre la mesa de la casa, y por el bosque hay hongos y pepitas de oro. ¿Me los traés?"
 ## Lo que dice si volvés sin tener todo. %s se reemplaza por la lista de lo que falta.
@@ -60,8 +60,8 @@ func _get_dialogue() -> String:
 # Devuelve lo que falta como textos, por ejemplo ["Hongo ×1", "Pepita de oro ×2"].
 func _get_missing() -> Array[String]:
 	var missing: Array[String] = []
-	for id in wanted_items:
-		var remaining: int = wanted_items[id] - GameState.get_count(id)
+	for stack in quest.required_items():
+		var remaining := stack.amount - GameState.get_count(stack.item.id)
 		if remaining > 0:
-			missing.append("%s ×%d" % [GameState.get_item_name(id), remaining])
+			missing.append("%s ×%d" % [stack.item.display_name, remaining])
 	return missing
