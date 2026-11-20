@@ -1,0 +1,685 @@
+# Spec: arquitectura de contenido, documentación y DevLink
+
+> Estado: v0.2 · Última actualización: 2026-11-20
+> Ámbito: juego 3D en Godot (universo cerrado, terreno predeterminado, quests, objetos, personajes, restauración, narrativa) desarrollado por un equipo con varios roles.
+> Lo que falta para que el proyecto actual coincida con esta spec está en [MIGRACION-estado-actual.md](MIGRACION-estado-actual.md).
+
+---
+
+## 0. Cómo usar este documento
+
+- Las fases de la sección 12 tienen checklists (`- [ ]`). Se marcan a medida que se completan, en el mismo PR que hace el trabajo.
+- Cada fase tiene un criterio de **"Hecho cuando"**. Una fase no se cierra hasta cumplirlo.
+- Las decisiones pendientes están en la sección 13. Cuando se toma una, se mueve al registro de la sección 14 con fecha y motivo.
+- Si algo de esta spec deja de ser cierto, se corrige la spec en el mismo PR que lo cambia.
+
+---
+
+## 1. Objetivo y alcance
+
+### Objetivos
+
+1. **Fuente única de verdad.** El proyecto de Godot es la fuente; la documentación coincide con el juego en cada commit y en cada branch.
+2. **Documentación externa al juego:** buscar cualquier entidad (ítem, personaje, quest, zona) y ver sus datos, sus vínculos, dónde aparece en el mapa y qué issues la tocan.
+3. **Issues vinculados al mundo:** conectar issues de GitHub con entidades, zonas y puntos del mapa.
+4. **Navegación web → juego:** desde la doc, un click lleva al juego (o al editor) a un lugar y con un estado determinado.
+5. **Reproducibilidad:** cualquier estado del juego se puede capturar, compartir, recargar y testear.
+
+### No objetivos
+
+- Un server de contenido autoritativo consultado en runtime.
+- Edición de contenido desde dentro del juego.
+- Edición de contenido desde la web: la doc es de solo lectura y enlaza al editor de Godot (9.4) y al archivo en GitHub.
+- DevLink disponible en builds de release.
+
+---
+
+## 2. Principios
+
+1. **Git es la fuente de verdad.** Contenido y código viven en el mismo repo y cambian en el mismo commit.
+2. **El proyecto de Godot es la única fuente.** No hay formato paralelo ni parser externo de contenido.
+   - **Datos** (ítems, personajes, quests, escenarios) → `Resource` tipados (`.tres`), editados en el Inspector.
+   - **Espacio** (dónde está cada cosa en el terreno) → escenas, autoradas en el editor.
+3. **IDs estables unen todo.** El mismo ID aparece en el recurso, en la escena, en el issue, en la URL de la doc y en los comandos al juego.
+4. **Todo lo demás son vistas generadas:** la doc, los índices y los manifests se derivan del proyecto y no se editan a mano.
+5. **DevLink es un canal de control, no una fuente.** Solo está activo en builds de debug, y la doc funciona sin el juego abierto.
+
+---
+
+## 3. Arquitectura general
+
+```mermaid
+flowchart LR
+  subgraph Fuente["Fuente de verdad (proyecto Godot, en git)"]
+    C["Contenido<br/>Resources .tres"]
+    E["Escenas<br/>ContentAnchor / ContentZone"]
+  end
+  X["Export (Godot headless)<br/>content.json · world_manifest.json"]
+  V["Validar · indexar (Node)"]
+  P["Pokédex web (Next + shadcn)"]
+  I["GitHub issues<br/>labels por ID"]
+  J["Juego en debug<br/>autoload Content + DevLink"]
+  C --> X
+  E --> X
+  X --> V
+  V --> P
+  I --> P
+  C --> J
+  E --> J
+  J -->|reporte de bug| I
+  P <-->|WebSocket localhost| J
+```
+
+- **Godot es el único que lee formatos de Godot.** El paso de export corre el propio motor en modo headless y escribe JSON; el resto de la cadena (validación, índices, doc) trabaja sobre ese JSON.
+- **El juego expone un server WebSocket** (DevLink) en `127.0.0.1`: la web manda comandos y el juego emite eventos por el mismo canal.
+
+---
+
+## 4. Convención de IDs
+
+### Formato
+
+`<tipo>.<slug>`: el tipo es ASCII en minúsculas; el slug admite letras minúsculas Unicode (tildes, `ñ`, `ü`), dígitos y `_` como separador de palabras. Los anchors agregan la zona: `anchor.<zona>.<slug>`.
+
+Regex de validación (se aplica en el paso de validación con el flag `u`):
+
+```
+^[a-z]+(\.[\p{Ll}\p{N}_]+)+$
+```
+
+Además, todo ID debe estar en **forma NFC** (`id === id.normalize('NFC')`): un mismo `ñ` puede codificarse como un carácter o como `n` + tilde combinante, y sin esta regla dos IDs que se ven iguales no coinciden. Pasa sobre todo cuando el texto viene de macOS o del portapapeles.
+
+| Tipo | Ejemplo | Dónde se define |
+|---|---|---|
+| `npc` | `npc.herrera` | `content/npcs/*.tres` (`NpcData`) |
+| `item` | `item.engranaje_bronce` | `content/items/*.tres` (`ItemData`) |
+| `quest` | `quest.restaurar_molino` | `content/quests/*.tres` (`QuestData`) |
+| `zone` | `zone.valle` | `content/zones/*.tres` (`ZoneData`) + `ContentZone` en escena |
+| `anchor` | `anchor.valle.molino` | `ContentAnchor` en escena |
+| `scenario` | `scenario.molino_paso3` | `content/scenarios/*.tres` (`ScenarioData`) |
+| `dialogue` | `dialogue.herrera` | `content/dialogue/` |
+
+La lista es extensible: un tipo nuevo requiere su clase `Resource` y su entrada en esta tabla.
+
+### Reglas
+
+- [ ] Un ID es **inmutable** una vez mergeado a `main`. Cambiar el nombre visible no cambia el ID.
+- [ ] Para retirar una entidad se marca `deprecated = true`; no se borra mientras haya issues o referencias que la apunten.
+- [ ] Los IDs son únicos en todo el proyecto (el validador lo verifica).
+- [ ] El nombre del archivo coincide con el slug (`content/items/engranaje_bronce.tres`); si no coincide, el validador avisa (warning).
+- [ ] Los labels de GitHub usan `tipo:slug` (ver 8.3); la conversión a ID es mecánica. Los labels admiten Unicode, con un máximo de 50 caracteres.
+- [ ] En la web, las URLs llevan el ID codificado (`/e/npc.pe%C3%B1a`); la búsqueda ignora tildes (`pena` encuentra `peña`).
+
+---
+
+## 5. Estructura del repo
+
+```
+/                          # raíz = proyecto Godot
+├── project.godot
+├── content/               # instancias de Resources (res://content)
+│   ├── items/
+│   ├── npcs/
+│   ├── quests/
+│   ├── zones/
+│   ├── scenarios/
+│   └── dialogue/          # .dialogue (ver D2)
+├── scenes/
+├── scripts/
+│   ├── content/           # clases Resource (ItemData, NpcData, QuestData…) + autoload Content
+│   └── devlink/           # autoload DevLink (solo debug)
+├── Placeholders/          # modelos provisorios (ver D8)
+├── addons/
+│   └── devlink_editor/    # EditorPlugin "abrir en editor"
+├── tools/
+│   ├── export.gd          # headless: contenido + escenas → build/*.json
+│   ├── render_map.gd      # render cenital del mapa (requiere GPU)
+│   └── validate/          # Node/TS: validación, integridad, índices, alcanzabilidad  (.gdignore)
+├── build/                 # generado, en .gitignore                                    (.gdignore)
+│   ├── content.json
+│   ├── world_manifest.json
+│   ├── index.json
+│   └── map/
+└── docs-site/             # la pokédex (Next + shadcn)                                  (.gdignore)
+```
+
+**Importante:** las carpetas que no son del juego (`docs-site/`, `tools/validate/`, `build/`) llevan un archivo `.gdignore` vacío. Sin él, Godot intenta importar todo lo que hay adentro, incluido `node_modules`.
+
+---
+
+## 6. Contenido (datos)
+
+### 6.1 Resources tipados
+
+- Cada entidad es un archivo `.tres` con su propia clase `Resource` en `scripts/content/`. **La clase es el schema:** los campos `@export` definen qué se puede cargar, con tipos, autocompletado y validación en el Inspector.
+- Todas heredan de una base común:
+
+```gdscript
+# scripts/content/content_entity.gd
+class_name ContentEntity extends Resource
+
+@export var id: StringName
+@export var display_name: String
+@export_multiline var description: String
+@export var deprecated := false
+```
+
+- **Las referencias entre recursos son tipadas** (`@export var giver: NpcData`): Godot las guarda por UID, así que mover o renombrar un archivo desde el panel de archivos del editor no las rompe.
+- **Las referencias a anchors y zonas son por ID** (`StringName`), porque viven en escenas y no en recursos. El validador comprueba que existan.
+- Las cantidades se expresan con un sub-recurso `ItemStack` (`item: ItemData`, `amount: int`).
+
+**Ítem**
+
+```gdscript
+class_name ItemData extends ContentEntity
+
+@export var model: PackedScene      # el .glb/.gltf del ítem
+@export var stackable := true
+@export var tags: Array[StringName] = []
+```
+
+**Personaje**
+
+```gdscript
+class_name NpcData extends ContentEntity
+
+@export var home: StringName        # id de anchor
+@export var dialogue: StringName    # id de dialogue
+@export var stats: Dictionary = {}  # a definir por diseño de juego
+```
+
+**Quest**
+
+Las quests se modelan como pasos con **requisitos** y **efectos** explícitos. Esto es lo que habilita el análisis de alcanzabilidad (sección 7).
+
+```gdscript
+class_name QuestData extends ContentEntity
+
+@export var giver: NpcData
+@export var zone: ZoneData
+@export var steps: Array[QuestStep] = []
+@export var rewards: Array[ItemStack] = []
+```
+
+```gdscript
+class_name QuestStep extends Resource   # sub-recurso, vive dentro del .tres de la quest
+
+@export var step_id: StringName
+@export var anchor: StringName                       # id de anchor
+@export var requires_flags: Array[StringName] = []
+@export var requires_items: Array[ItemStack] = []
+@export var set_flags: Array[StringName] = []
+@export var give: Array[ItemStack] = []
+@export var take: Array[ItemStack] = []
+```
+
+### 6.2 Registro en runtime
+
+- Un autoload `Content` carga `res://content/` al arrancar y expone un registro por ID: `Content.get_entity(&"item.engranaje_bronce")`.
+- Para listar la carpeta se usa `ResourceLoader.list_directory()`, que también funciona en builds exportados (donde los `.tres` se convierten a `.res`).
+- En GDScript se trabaja con las clases nativas; no hay paso de importación ni archivos intermedios.
+
+### 6.3 Narrativa
+
+No se inventa formato propio: se usa Dialogue Manager (archivos `.dialogue` de texto plano, ver **D2**). El archivo es texto, así que la doc también puede parsearlo y mostrarlo.
+
+---
+
+## 7. Espacio (escenas)
+
+### 7.1 Nodos propios
+
+```gdscript
+@tool
+class_name ContentAnchor extends Marker3D
+@export var id: StringName
+@export var kind: StringName = &"poi"  # poi, spawn, quest_marker, zone_center
+```
+
+```gdscript
+@tool
+class_name ContentZone extends Area3D
+@export var id: StringName
+```
+
+- Diseño de niveles coloca `ContentAnchor` en los lugares relevantes: casas de NPCs, puntos de quest, spawns.
+- Las zonas son `ContentZone` con su forma de colisión. Cuando el jugador entra a una, se emite un evento por DevLink (sección 9).
+- Los IDs de anchors y zonas son únicos en todo el proyecto, aunque estén en escenas distintas.
+
+### 7.2 Export (contenido y mundo)
+
+Comandos:
+
+```
+godot --headless --import                 # solo en un checkout limpio (CI): genera .godot/
+godot --headless --script tools/export.gd
+```
+
+`tools/export.gd` extiende `SceneTree` y escribe dos archivos en `build/`:
+
+**`content.json`**: recorre `res://content/`, carga cada recurso y lo serializa con sus propiedades `@export`. Las referencias a otros recursos se escriben como el ID del destino.
+
+```json
+{
+  "commit": "abc1234",
+  "entities": {
+    "quest.restaurar_molino": {
+      "type": "quest",
+      "file": "res://content/quests/restaurar_molino.tres",
+      "display_name": "Restaurar el molino",
+      "giver": "npc.herrera",
+      "steps": [
+        { "step_id": "hablar_herrera", "anchor": "anchor.valle.casa_herrera", "set_flags": ["molino_conocido"] }
+      ]
+    }
+  }
+}
+```
+
+**`world_manifest.json`**: recorre `res://scenes/`, instancia cada escena y busca los nodos `ContentAnchor` y `ContentZone`. Calcula la posición global de cada uno (agregando la escena al árbol o acumulando transforms, incluidas las sub-escenas).
+
+```json
+{
+  "commit": "abc1234",
+  "anchors": {
+    "anchor.valle.molino": {
+      "scene": "res://scenes/valle.tscn",
+      "node_path": "Molino/Anchor",
+      "position": [12.4, 3.1, -40.2],
+      "zone": "zone.valle",
+      "kind": "poi"
+    }
+  },
+  "zones": {
+    "zone.valle": { "scene": "res://scenes/valle.tscn", "aabb": [[0, 0, 0], [120, 30, 90]] }
+  }
+}
+```
+
+Si algún recurso o escena no carga (referencia rota, script con errores), el export termina con código distinto de cero.
+
+### 7.3 Render del mapa
+
+- `--headless` no tiene renderer, así que el render cenital (cámara ortogonal → PNG) se genera en una máquina con GPU con `tools/render_map.gd`.
+- Se regenera solo cuando cambia el terreno, que es predeterminado, así que debería pasar pocas veces.
+- Junto al PNG se guarda `map_meta.json` con los límites del mundo y la proyección, para que la web convierta coordenadas 3D en píxeles.
+
+---
+
+## 8. Build y CI
+
+Se ejecuta en cada PR (GitHub Actions). Godot headless corre en la CI con el binario oficial o una imagen de Docker.
+
+| # | Paso | Resultado | Bloquea el merge |
+|---|---|---|---|
+| 1 | Export con Godot headless (7.2) | `content.json`, `world_manifest.json` | sí, si falla |
+| 2 | Validar IDs y campos (formato, NFC, unicidad, obligatorios) | errores por entidad | sí |
+| 3 | Integridad referencial | lista de referencias rotas | sí |
+| 4 | Índices inversos | `index.json` | — |
+| 5 | Alcanzabilidad de quests | reporte | sí (errores) / no (warnings) |
+| 6 | Build de la doc + deploy de preview | URL de preview en el PR | sí, si falla |
+
+El validador (pasos 2 a 5) es un programa de Node/TypeScript en `tools/validate/` que lee solo el JSON del paso 1.
+
+### Integridad referencial (paso 3)
+
+- Todo ID referenciado existe: `giver`, `anchor`, `home`, `dialogue`, ítems de `requires_items`/`give`/`take`, etc.
+- Todo anchor referenciado en el contenido existe en `world_manifest.json`.
+- No hay IDs duplicados entre recursos ni entre escenas.
+
+### Índices inversos (paso 4)
+
+Para cada entidad se calcula:
+- quién la referencia (quests, NPCs, escenarios),
+- dónde aparece en el mundo,
+- qué issues la mencionan (si los issues se traen en el build).
+
+Todo esto va a `index.json`, que alimenta los backlinks de la doc.
+
+### Alcanzabilidad (paso 5)
+
+Se simula desde el estado inicial del juego. Partiendo de flags e inventario vacíos (o de un escenario dado), se recorren en anchura los pasos cuyos requisitos se cumplen y se aplican sus efectos.
+
+- **Error:**
+  - paso inalcanzable,
+  - ítem requerido que nunca se entrega,
+  - deadlock (un `take` que consume algo que otro paso pendiente necesita y no se puede volver a conseguir).
+- **Warning:**
+  - ítem entregado que nunca se usa,
+  - flag seteado que nadie lee.
+- El mismo motor responde "¿en qué ruta de lo posible está este escenario?" partiendo del estado de un escenario dado.
+
+---
+
+## 9. DevLink
+
+### 9.1 Runtime en el juego
+
+- Autoload `DevLink`, activo solo si `OS.is_debug_build()`. En release queda inerte (`set_process(false)`) en lugar de liberarse, para que las llamadas `DevLink.emit_event(...)` desde el resto del juego no fallen.
+- Godot no trae un HTTPServer. Se usa `TCPServer` + `WebSocketPeer.accept_stream()`, ligado a `127.0.0.1`.
+- Es bidireccional: el juego también emite eventos hacia la web (`emit_event`).
+
+```gdscript
+# scripts/devlink/devlink.gd (autoload)
+extends Node
+
+const PORT := 8765
+var _tcp := TCPServer.new()
+var _peers: Array[WebSocketPeer] = []
+var _greeted := {}  # peer → true, una vez enviado el hello
+
+
+func _ready() -> void:
+	if not OS.is_debug_build():
+		set_process(false)
+		return
+	_tcp.listen(PORT, "127.0.0.1")
+
+
+func _process(_dt: float) -> void:
+	while _tcp.is_connection_available():
+		var ws := WebSocketPeer.new()
+		ws.accept_stream(_tcp.take_connection())
+		_peers.append(ws)
+	for ws in _peers:
+		ws.poll()
+		if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+			if not _greeted.has(ws):
+				_greeted[ws] = true
+				_send(ws, "hello", {"commit": BuildInfo.COMMIT, "version": BuildInfo.VERSION})
+			while ws.get_available_packet_count() > 0:
+				_handle(ws, JSON.parse_string(ws.get_packet().get_string_from_utf8()))
+	_peers = _peers.filter(func(p): return p.get_ready_state() != WebSocketPeer.STATE_CLOSED)
+
+
+## Emite un evento a todas las webs conectadas.
+func emit_event(event: String, data: Dictionary = {}) -> void:
+	for ws in _peers:
+		if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+			_send(ws, event, data)
+
+
+func _send(ws: WebSocketPeer, event: String, data: Dictionary, req = null) -> void:
+	ws.send_text(JSON.stringify({"event": event, "req": req, "data": data}))
+
+
+func _handle(ws: WebSocketPeer, msg) -> void:
+	if typeof(msg) != TYPE_DICTIONARY:
+		return
+	var req = msg.get("req")
+	match msg.get("cmd", ""):
+		"ping":
+			_send(ws, "pong", {}, req)
+		"goto":
+			if Content.has_id(msg.get("id", &"")) or World.has_anchor(msg.get("id", &"")):
+				World.teleport_to(msg["id"])
+			else:
+				_send(ws, "error", {"msg": "id desconocido"}, req)
+		"scenario":
+			Scenarios.apply(msg)
+		"inspect":
+			_send(ws, "state", GameState.snapshot(), req)
+```
+
+`BuildInfo` (commit y versión inyectados por el build), `World`, `Scenarios` y `GameState.snapshot()` son piezas a implementar (fases 5 y 6).
+
+### 9.2 Protocolo
+
+Los mensajes son JSON. Cada comando puede llevar un campo `req` para correlacionar la respuesta.
+
+**Web → juego**
+
+| Comando | Payload | Efecto |
+|---|---|---|
+| `ping` | — | Responde `pong`. |
+| `goto` | `id` (anchor o zona) | Teletransporta al jugador. |
+| `scenario` | `id` (autorado) o `state` (capturado) | Aplica el estado del escenario (incluye posición). |
+| `inspect` | — | Responde `state` con flags, inventario, quests y stats. |
+
+**Juego → web**
+
+| Evento | Payload | Cuándo |
+|---|---|---|
+| `hello` | `commit`, `version` | Al conectar. |
+| `zone_entered` | `id` | El jugador entra a una `ContentZone`. |
+| `state` | `data` | Respuesta a `inspect` o cambio relevante. |
+| `error` | `msg`, `req` | Comando inválido o ID inexistente. |
+
+**Handshake de versión:** el build inyecta el hash del commit en el juego. Si no coincide con el de la doc, la web muestra un aviso, porque la doc y el juego están desfasados.
+
+### 9.3 Juego cerrado: esquema de URL
+
+- Esquema propio registrado en el sistema operativo: `solaris://goto/anchor.valle.molino`, `solaris://scenario/scenario.molino_paso3`.
+- El esquema apunta a un launcher que funciona así:
+  - si el puerto de DevLink responde → reenvía el comando por WebSocket;
+  - si no → lanza el juego con `-- --goto=<id>` o `-- --scenario=<id>`, que se leen con `OS.get_cmdline_user_args()`.
+- El registro depende del sistema operativo: registro en Windows, `Info.plist` en macOS, `.desktop` con `x-scheme-handler` en Linux.
+
+### 9.4 Abrir en el editor
+
+- `EditorPlugin` con su propio `TCPServer`, en otro puerto. Solo responde mientras el editor está abierto con el proyecto.
+- Comandos:
+  - `open_resource` (`id`): abre el `.tres` de la entidad en el Inspector, con `EditorInterface.edit_resource()` y `select_file()` para resaltarlo en el panel de archivos.
+  - `open_scene` y `select_node` (`id` de anchor o zona): abren la escena y seleccionan el nodo, con `EditorInterface.open_scene_from_path()` y la selección del editor.
+- En la doc aparece como el botón "abrir en editor", junto a "ir in-game". Es la vía para editar contenido: la web no modifica nada, lleva al editor.
+- Alternativa sin editor abierto: un link "ver fuente" al archivo en GitHub (`https://github.com/comomaraleja/Solaris/blob/<commit>/<file>`), usando el campo `file` de `content.json`.
+
+### 9.5 Navegador y seguridad
+
+- Algunos navegadores (Chrome, por ejemplo) piden permiso de acceso a la red local cuando una página pública habla con `localhost`. Opciones: aceptarlo una vez, o correr la doc en local durante el desarrollo.
+- Solo `127.0.0.1`, solo builds de debug. Cualquier página abierta en el navegador puede intentar conectarse a ese puerto, por eso el conjunto de comandos es acotado y no destructivo; si hiciera falta, se agrega un token compartido en el primer mensaje.
+- Los comandos desconocidos se ignoran y los IDs se validan contra los registros `Content` y `World`.
+
+---
+
+## 10. Pokédex (`docs-site/`)
+
+### 10.1 Stack
+
+- **Next.js + shadcn/ui.**
+- Grafos con React Flow o d3.
+- Modelos con three.js o `<model-viewer>` leyendo los `.glb`/`.gltf` del repo (el export informa la ruta del campo `model`).
+- Datos de entrada: `build/content.json`, `build/index.json`, `build/world_manifest.json` y `build/map/`.
+- Cliente de DevLink: un hook de React que mantiene el WebSocket a `ws://127.0.0.1:8765`, correlaciona `req` y expone el estado de conexión.
+
+### 10.2 Vistas
+
+| Ruta | Contenido |
+|---|---|
+| Buscador global (command palette) | Búsqueda por ID o nombre, para todas las entidades. |
+| `/e/<id>` | Página de entidad: datos, backlinks, ubicación en el mapa, issues abiertos, modelo 3D, botones de DevLink ("ir in-game", "abrir en editor") y "ver fuente" en GitHub. |
+| `/map?focus=<id>` | Mapa con pins de anchors, zonas e issues. Click en un pin → entidad o "ir in-game". |
+| `/quests/<id>` | Grafo de pasos con requisitos y efectos. Cada paso tiene "probar este paso" (carga un escenario). |
+| `/scenarios/<id>` | Estado del escenario y botón para cargarlo en el juego. |
+| `/health` | Reporte de la CI: referencias rotas, warnings de alcanzabilidad. |
+
+### 10.3 Integración con issues
+
+- **Convención de labels:** `npc:herrera`, `zone:valle`, `quest:restaurar_molino`, `anchor:valle.molino`. Corresponden de forma mecánica a los IDs.
+- **Alternativa:** menciones en el cuerpo del issue, por ejemplo `[quest.restaurar_molino]`.
+- Los issues se traen por la API de GitHub en el build o mediante un proxy con token. Desde el cliente sin autenticar, el límite de requests es muy bajo.
+- Los issues aparecen en la página de cada entidad y como pins en el mapa (usando el anchor del label).
+
+---
+
+## 11. Escenarios, reporte de bugs y roles
+
+### 11.1 Escenarios
+
+Un escenario es un snapshot de estado: posición, flags, inventario y progreso de quests.
+
+- **Autorados:** `ScenarioData` (`.tres`) en `content/scenarios/`.
+
+```gdscript
+class_name ScenarioData extends ContentEntity
+
+@export var anchor: StringName
+@export var flags: Array[StringName] = []
+@export var inventory: Array[ItemStack] = []
+@export var quests: Dictionary = {}   # id de quest → último paso completado
+```
+
+- **Capturados:** JSON con la misma forma que la respuesta de `inspect`. No se guardan como recurso: viajan en el cuerpo de un issue y se aplican con el comando `scenario` (campo `state`).
+
+Usos:
+
+1. **Doc:** botón "probar este paso" en el grafo de quests y en `/scenarios/<id>`.
+2. **Tests:** gdUnit4 o GUT (ver **D7**) corren headless. Cargan un escenario, simulan acciones y verifican el avance de la quest.
+3. **Bugs:** captura del estado actual (11.2).
+
+### 11.2 Reporte de bug desde el juego
+
+1. Una tecla de debug (por ejemplo `F8`) serializa el estado actual como escenario capturado.
+2. Se calcula el anchor más cercano y la zona actual.
+3. Se arma una URL `https://github.com/comomaraleja/Solaris/issues/new?title=…&body=…&labels=…`, con el escenario en el cuerpo y labels `zone:` y `anchor:`.
+4. Se abre con `OS.shell_open()`.
+5. Si el escenario no entra en la URL (que tiene un límite de largo), se copia al portapapeles con `DisplayServer.clipboard_set()` y el cuerpo indica pegarlo.
+
+Quien toma el issue hace click en la doc y aparece en el juego en el mismo lugar y con el mismo estado que quien lo reportó.
+
+### 11.3 Overlay de debug
+
+Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el ID de la zona actual en pantalla. Sirve para reportar y para conversar sobre el mapa.
+
+### 11.4 Roles y flujos
+
+| Rol | Toca | Cómo |
+|---|---|---|
+| Programación | `scripts/`, `tools/`, autoloads | Godot + editor de código |
+| Diseño de niveles | `scenes/`, anchors, zonas | Editor de Godot |
+| Narrativa / quests | `content/quests`, `content/npcs`, `content/dialogue` | Inspector de Godot (`.tres`) y archivos `.dialogue` |
+| Arte 3D | modelos, campo `model` de los ítems | Blender → `.glb` |
+| QA / análisis | issues, escenarios | Pokédex + DevLink + reporte desde el juego |
+| Gestión | issues, labels, esta spec | GitHub + pokédex |
+
+**Flujos de referencia**
+
+- **Agregar un NPC:**
+  1. Crear el `NpcData` en `content/npcs/` (clic derecho → Nuevo recurso).
+  2. Colocar su `ContentAnchor` en la escena.
+  3. Abrir el PR: la CI valida y genera la preview.
+  4. Revisar la página `/e/npc.<slug>` en la preview.
+- **Reportar un bug:** `F8` en el juego → issue prellenado → quien lo toma hace click en "cargar escenario".
+- **Revisar una quest:** abrir `/quests/<id>`, mirar el reporte de alcanzabilidad y probar cada paso con DevLink.
+
+---
+
+## 12. Plan por fases
+
+### Fase 0 — Acuerdos
+
+- [ ] Convención de IDs aprobada por el equipo (sección 4)
+- [ ] D2, D7 y D8 decididas
+- [ ] Estructura del repo creada, con `.gdignore` donde corresponde
+- [x] Esta spec en `docs/` del repo
+
+**Hecho cuando:** el repo tiene la estructura y nadie tiene dudas sobre cómo nombrar algo.
+
+### Fase 1 — Contenido
+
+- [ ] Clases `Resource`: `ContentEntity`, `ItemData`, `NpcData`, `QuestData`, `QuestStep`, `ItemStack`, `ZoneData`, `ScenarioData`
+- [ ] Autoload `Content` con registro por ID
+- [ ] Contenido de ejemplo: 1 NPC, 3 ítems, 1 quest de 3 pasos, 2 zonas
+
+**Hecho cuando:** se edita un `.tres` en el Inspector y el dato se usa en el juego.
+
+### Fase 2 — Espacio y export
+
+- [ ] `ContentAnchor` y `ContentZone`
+- [ ] Anchors de ejemplo colocados en al menos una escena
+- [ ] `tools/export.gd` → `content.json` y `world_manifest.json`
+- [ ] Export corriendo en CI (paso 1)
+- [ ] Primer render del mapa + `map_meta.json`
+
+**Hecho cuando:** la CI produce un manifest con todos los anchors y sus posiciones, y un `content.json` con todas las entidades.
+
+### Fase 3 — Validación e índices
+
+- [ ] Validación de IDs y campos (paso 2)
+- [ ] Integridad referencial (paso 3)
+- [ ] Índices inversos → `index.json` (paso 4)
+- [ ] Alcanzabilidad con errores y warnings (paso 5)
+- [ ] Reporte visible en el PR
+
+**Hecho cuando:** romper una referencia o hacer una quest inalcanzable bloquea el merge con un mensaje claro.
+
+### Fase 4 — Pokédex mínima
+
+- [ ] Proyecto `docs-site/` (Next + shadcn)
+- [ ] Buscador global (insensible a tildes)
+- [ ] Página de entidad con datos y backlinks
+- [ ] Mapa con pins de anchors
+- [ ] Issues por label en entidad y mapa
+- [ ] Deploy de preview por PR (D6)
+
+**Hecho cuando:** se busca cualquier entidad y se ve qué es, quién la referencia, dónde está y qué issues tiene.
+
+### Fase 5 — DevLink
+
+- [ ] Autoload `DevLink` (solo debug) con `emit_event`
+- [ ] Comandos `ping`, `goto`, `inspect`
+- [ ] Eventos `hello`, `zone_entered`
+- [ ] Handshake de versión con aviso de desfase
+- [ ] Hook de React para el cliente WebSocket + botones "ir in-game" en la doc
+- [ ] Overlay de debug con IDs
+- [ ] Esquema de URL + launcher (al menos en el SO principal del equipo)
+- [ ] `EditorPlugin` "abrir en editor" (`open_resource`, `open_scene`, `select_node`) y link "ver fuente" a GitHub
+
+**Hecho cuando:** un click en un pin del mapa lleva al juego abierto a ese lugar.
+
+### Fase 6 — Escenarios
+
+- [ ] Autoload `Scenarios` (`apply`, `capture`)
+- [ ] Comando `scenario` en DevLink
+- [ ] "Probar este paso" en el grafo de quests
+- [ ] Tests headless que cargan escenarios (D7)
+- [ ] Reporte de bug con `F8` → issue prellenado
+
+**Hecho cuando:** un bug reportado desde el juego se reproduce con un click desde el issue.
+
+### Fase 7 — Extras
+
+- [ ] Grafo de quests interactivo con estado en vivo (vía `state`)
+- [ ] Visor 3D de modelos en la página de entidad
+- [ ] Vista de diálogos parseados
+- [ ] Alcanzabilidad "desde este escenario" en la doc
+
+---
+
+## 13. Decisiones abiertas
+
+| ID | Pregunta | Opciones | Depende de / afecta |
+|---|---|---|---|
+| D2 | Formato de narrativa | Dialogue Manager (`.dialogue`, encaja con GDScript) · otro | Fase 1 |
+| D6 | Hosting de la doc y previews por PR | A definir (servicio con previews por PR) | Fase 4 |
+| D7 | Framework de tests | gdUnit4 · GUT | Fase 6 |
+| D8 | ¿Dónde viven los modelos definitivos? | Seguir en `Placeholders/` · mover a `assets/models/` cuando sean finales | Fase 1 |
+
+---
+
+## 14. Registro de decisiones
+
+| Fecha | ID | Decisión | Motivo |
+|---|---|---|---|
+| 2026-11-19 | — | Git como fuente de verdad; datos y espacio dentro del proyecto de Godot, unidos por IDs | Ver secciones 2 y 3 |
+| 2026-11-20 | — | Contenido como `Resource` (`.tres`) en vez de YAML con schema | Es lo nativo de Godot: la clase es el schema, hay Inspector y referencias por UID, y el proyecto es la única fuente sin parser ni importer externos |
+| 2026-11-20 | — | El export de contenido y mundo lo hace Godot headless a JSON; el resto de la cadena lee ese JSON | Godot es el único que entiende sus formatos |
+| 2026-11-20 | D4 | Doc con Next.js + shadcn/ui | Elegido por el equipo |
+| 2026-11-20 | D5 | Juego en GDScript | Es lo que usa el proyecto |
+| 2026-11-20 | — | Slugs de ID con minúsculas Unicode (tildes, `ñ`) en NFC | El universo del juego está en español |
+| 2026-11-20 | D3 | La web no edita contenido; enlaza al editor de Godot y a GitHub | Editar exigiría generar `.tres` desde la web; el Inspector ya cubre esa función |
+| 2026-11-20 | — | El juego aloja el server WebSocket (DevLink) y la web se conecta como cliente | Un solo canal bidireccional, sin infraestructura extra |
+
+---
+
+## 15. Glosario
+
+- **Anchor (`ContentAnchor`):** nodo `Marker3D` con un ID; marca un lugar del mundo.
+- **Zona (`ContentZone`):** `Area3D` con un ID; región del mundo que emite eventos al entrar.
+- **Escenario:** snapshot de estado del juego (posición, flags, inventario, quests); autorado como `ScenarioData` o capturado como JSON.
+- **Content (autoload):** registro en runtime de todas las entidades de `content/`, por ID.
+- **Export:** paso de Godot headless que genera `content.json` y `world_manifest.json`.
+- **Manifest del mundo:** `world_manifest.json`, generado desde las escenas.
+- **Índice:** `index.json`, con referencias inversas entre entidades.
+- **DevLink:** canal WebSocket local entre la doc y el juego (o el editor), solo en debug.
+- **Pokédex:** la documentación web del universo del juego.
