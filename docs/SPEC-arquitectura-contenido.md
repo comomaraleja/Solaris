@@ -1,6 +1,6 @@
 # Spec: arquitectura de contenido, documentación y DevLink
 
-> Estado: v0.2 · Última actualización: 2026-11-20
+> Estado: v0.3 · Última actualización: 2026-12-13
 > Ámbito: juego 3D en Godot (universo cerrado, terreno predeterminado, quests, objetos, personajes, restauración, narrativa) desarrollado por un equipo con varios roles.
 > Lo que falta para que el proyecto actual coincida con esta spec está en [MIGRACION-estado-actual.md](MIGRACION-estado-actual.md).
 
@@ -205,6 +205,7 @@ class_name QuestData extends ContentEntity
 class_name QuestStep extends Resource   # sub-recurso, vive dentro del .tres de la quest
 
 @export var step_id: StringName
+@export_multiline var description := ""              # opcional: estado en este paso, para la doc y la UI de debug
 @export var anchor: StringName                       # id de anchor
 @export var requires_flags: Array[StringName] = []
 @export var requires_items: Array[ItemStack] = []
@@ -251,8 +252,8 @@ class_name ContentZone extends Area3D
 Comandos:
 
 ```
-godot --headless --import                 # solo en un checkout limpio (CI): genera .godot/
-godot --headless --script tools/export.gd
+godot --headless --path . --import        # solo en un checkout limpio (CI): genera .godot/
+godot --headless --path . --script tools/export.gd
 ```
 
 `tools/export.gd` extiende `SceneTree` y escribe dos archivos en `build/`:
@@ -359,69 +360,14 @@ Se simula desde el estado inicial del juego. Partiendo de flags e inventario vac
 - Godot no trae un HTTPServer. Se usa `TCPServer` + `WebSocketPeer.accept_stream()`, ligado a `127.0.0.1`.
 - Es bidireccional: el juego también emite eventos hacia la web (`emit_event`).
 
-```gdscript
-# scripts/devlink/devlink.gd (autoload)
-extends Node
+La implementación está en `scripts/devlink/devlink.gd` (el protocolo y el uso, en [DEVLINK.md](DEVLINK.md)). En resumen:
 
-const PORT := 8765
-var _tcp := TCPServer.new()
-var _peers: Array[WebSocketPeer] = []
-var _greeted := {}  # peer → true, una vez enviado el hello
-
-
-func _ready() -> void:
-	if not OS.is_debug_build():
-		set_process(false)
-		return
-	_tcp.listen(PORT, "127.0.0.1")
-
-
-func _process(_dt: float) -> void:
-	while _tcp.is_connection_available():
-		var ws := WebSocketPeer.new()
-		ws.accept_stream(_tcp.take_connection())
-		_peers.append(ws)
-	for ws in _peers:
-		ws.poll()
-		if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
-			if not _greeted.has(ws):
-				_greeted[ws] = true
-				_send(ws, "hello", {"commit": BuildInfo.COMMIT, "version": BuildInfo.VERSION})
-			while ws.get_available_packet_count() > 0:
-				_handle(ws, JSON.parse_string(ws.get_packet().get_string_from_utf8()))
-	_peers = _peers.filter(func(p): return p.get_ready_state() != WebSocketPeer.STATE_CLOSED)
-
-
-## Emite un evento a todas las webs conectadas.
-func emit_event(event: String, data: Dictionary = {}) -> void:
-	for ws in _peers:
-		if ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
-			_send(ws, event, data)
-
-
-func _send(ws: WebSocketPeer, event: String, data: Dictionary, req = null) -> void:
-	ws.send_text(JSON.stringify({"event": event, "req": req, "data": data}))
-
-
-func _handle(ws: WebSocketPeer, msg) -> void:
-	if typeof(msg) != TYPE_DICTIONARY:
-		return
-	var req = msg.get("req")
-	match msg.get("cmd", ""):
-		"ping":
-			_send(ws, "pong", {}, req)
-		"goto":
-			if Content.has_id(msg.get("id", &"")) or World.has_anchor(msg.get("id", &"")):
-				World.teleport_to(msg["id"])
-			else:
-				_send(ws, "error", {"msg": "id desconocido"}, req)
-		"scenario":
-			Scenarios.apply(msg)
-		"inspect":
-			_send(ws, "state", GameState.snapshot(), req)
-```
-
-`BuildInfo` (commit y versión inyectados por el build), `World`, `Scenarios` y `GameState.snapshot()` son piezas a implementar (fases 5 y 6).
+- Servidor con `TCPServer` + `WebSocketPeer.accept_stream()` en `127.0.0.1:8765` (configurable con `-- --devlink-port=<n>`). Si el puerto está ocupado, avisa con un warning y queda inactivo.
+- Al conectar un cliente le manda `hello` con `commit`, `dirty` y `version`.
+- `emit_event(event, data)` manda un evento a todos los clientes conectados.
+- Los comandos se despachan con un `match`; un comando desconocido responde `error`.
+- No hace nada si no es un build de debug o si corre una herramienta (`--script`), para no ocupar el puerto durante el export.
+- Piezas que usa: `BuildInfo` (commit y versión; funciones estáticas leyendo `git`), el autoload `World` (anchors, zonas, `teleport_to`) y `GameState.snapshot()`. `Scenarios` es de la fase 6.
 
 ### 9.2 Protocolo
 
@@ -432,18 +378,20 @@ Los mensajes son JSON. Cada comando puede llevar un campo `req` para correlacion
 | Comando | Payload | Efecto |
 |---|---|---|
 | `ping` | — | Responde `pong`. |
-| `goto` | `id` (anchor o zona) | Teletransporta al jugador. |
+| `goto` | `id` (anchor, zona, NPC o quest) | Teletransporta al jugador. Responde `teleported`. |
 | `scenario` | `id` (autorado) o `state` (capturado) | Aplica el estado del escenario (incluye posición). |
-| `inspect` | — | Responde `state` con flags, inventario, quests y stats. |
+| `inspect` | — | Responde `state` con flags, inventario, quests y `player` (posición, zona, anchor cercano). |
 
 **Juego → web**
 
 | Evento | Payload | Cuándo |
 |---|---|---|
-| `hello` | `commit`, `version` | Al conectar. |
+| `hello` | `commit`, `dirty`, `version` | Al conectar. |
 | `zone_entered` | `id` | El jugador entra a una `ContentZone`. |
-| `state` | `data` | Respuesta a `inspect` o cambio relevante. |
-| `error` | `msg`, `req` | Comando inválido o ID inexistente. |
+| `teleported` | `id`, `position` | Respuesta a `goto`. |
+| `state` | `flags`, `inventory`, `quests`, `player` | Respuesta a `inspect`. |
+| `pong` | — | Respuesta a `ping`. |
+| `error` | `msg` | Comando inválido, ID inexistente o sin ubicación. |
 
 **Handshake de versión:** el build inyecta el hash del commit en el juego. Si no coincide con el de la doc, la web muestra un aviso, porque la doc y el juego están desfasados.
 
@@ -468,7 +416,7 @@ Los mensajes son JSON. Cada comando puede llevar un campo `req` para correlacion
 
 - Algunos navegadores (Chrome, por ejemplo) piden permiso de acceso a la red local cuando una página pública habla con `localhost`. Opciones: aceptarlo una vez, o correr la doc en local durante el desarrollo.
 - Solo `127.0.0.1`, solo builds de debug. Cualquier página abierta en el navegador puede intentar conectarse a ese puerto, por eso el conjunto de comandos es acotado y no destructivo; si hiciera falta, se agrega un token compartido en el primer mensaje.
-- Los comandos desconocidos se ignoran y los IDs se validan contra los registros `Content` y `World`.
+- Los comandos desconocidos responden `error` y los IDs se validan contra los registros `Content` y `World`.
 
 ---
 
@@ -570,7 +518,7 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 
 - [ ] Convención de IDs aprobada por el equipo (sección 4)
 - [ ] D2, D7 y D8 decididas
-- [ ] Estructura del repo creada, con `.gdignore` donde corresponde
+- [x] Estructura del repo creada, con `.gdignore` donde corresponde
 - [x] Esta spec en `docs/` del repo
 
 **Hecho cuando:** el repo tiene la estructura y nadie tiene dudas sobre cómo nombrar algo.
@@ -585,9 +533,9 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 
 ### Fase 2 — Espacio y export
 
-- [ ] `ContentAnchor` y `ContentZone`
-- [ ] Anchors de ejemplo colocados en al menos una escena
-- [ ] `tools/export.gd` → `content.json` y `world_manifest.json`
+- [x] `ContentAnchor` y `ContentZone`
+- [x] Anchors de ejemplo colocados en al menos una escena
+- [x] `tools/export.gd` → `content.json` y `world_manifest.json`
 - [ ] Export corriendo en CI (paso 1)
 - [ ] Primer render del mapa + `map_meta.json`
 
@@ -616,12 +564,12 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 
 ### Fase 5 — DevLink
 
-- [ ] Autoload `DevLink` (solo debug) con `emit_event`
-- [ ] Comandos `ping`, `goto`, `inspect`
-- [ ] Eventos `hello`, `zone_entered`
-- [ ] Handshake de versión con aviso de desfase
+- [x] Autoload `DevLink` (solo debug) con `emit_event`
+- [x] Comandos `ping`, `goto`, `inspect`
+- [x] Eventos `hello`, `zone_entered`
+- [ ] Handshake de versión con aviso de desfase (el juego ya manda `commit` en `hello`; falta el aviso en la web)
 - [ ] Hook de React para el cliente WebSocket + botones "ir in-game" en la doc
-- [ ] Overlay de debug con IDs
+- [x] Overlay de debug con IDs
 - [ ] Esquema de URL + launcher (al menos en el SO principal del equipo)
 - [ ] `EditorPlugin` "abrir en editor" (`open_resource`, `open_scene`, `select_node`) y link "ver fuente" a GitHub
 
@@ -669,6 +617,10 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 | 2026-11-20 | — | Slugs de ID con minúsculas Unicode (tildes, `ñ`) en NFC | El universo del juego está en español |
 | 2026-11-20 | D3 | La web no edita contenido; enlaza al editor de Godot y a GitHub | Editar exigiría generar `.tres` desde la web; el Inspector ya cubre esa función |
 | 2026-11-20 | — | El juego aloja el server WebSocket (DevLink) y la web se conecta como cliente | Un solo canal bidireccional, sin infraestructura extra |
+| 2026-12-13 | — | `ContentZone` y `ContentAnchor` no usan autoloads: las zonas emiten señales y `World` se engancha; los anchors se encuentran por grupo | `tools/export.gd` carga esas clases antes de que existan los autoloads; además desacopla los nodos del registro |
+| 2026-12-13 | — | `goto` acepta también `npc.*` y `quest.*` (resuelve por `home` / anchor del primer paso) | La doc puede llevar al juego desde la página de cualquier entidad con ubicación |
+| 2026-12-13 | — | El avance de las quests vive en `GameState` (último paso completado por quest), no en los nodos | Es lo que permite `inspect` y, más adelante, capturar y aplicar escenarios |
+| 2026-12-13 | — | El export solo recorre las escenas raíz (las que ninguna otra instancia) | Evita duplicar los anchors de las sub-escenas y da su posición real en el mundo |
 
 ---
 

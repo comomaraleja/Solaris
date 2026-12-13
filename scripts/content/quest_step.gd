@@ -5,6 +5,9 @@ extends Resource
 
 ## Id del paso, único dentro de la quest.
 @export var step_id: StringName
+## Descripción opcional del estado en este paso (por ejemplo "Hablar con la maga").
+## No afecta al juego: la usan la doc y la UI de debug.
+@export_multiline var description := ""
 ## Id del anchor donde ocurre (opcional hasta que existan los anchors).
 @export var anchor: StringName
 @export_group("Requiere")

@@ -21,8 +21,10 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [autoload]
 
 Content="*res://scripts/content/content.gd"
+World="*res://scripts/world/world.gd"
 GameState="*res://scripts/game_state.gd"
 HUD="*res://scenes/ui/hud.tscn"
+DevLink="*res://scripts/devlink/devlink.gd"
 
 [input]
 

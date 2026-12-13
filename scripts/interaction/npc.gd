@@ -18,8 +18,6 @@ extends StaticBody3D
 @export_multiline var thanks_text := "¡Tenés todo! Muchísimas gracias, ya puedo hacer mi hechizo."
 
 var animation_player: AnimationPlayer
-# Si ya le hablaste alguna vez (para no repetir la presentación).
-var _talked := false
 
 @onready var visual: Node3D = $Visual
 @onready var model: Node3D = $Visual/Mage
@@ -46,12 +44,15 @@ func _on_interacted(by: Node3D) -> void:
 
 
 # Elige qué decir según cuánto conseguiste.
+# El avance vive en GameState (pasos de la quest), no en este nodo: así se puede
+# capturar y restaurar. Hablarle completa el primer paso; entregarle todo, el segundo.
 func _get_dialogue() -> String:
+	var newly_done := GameState.advance_quest(quest)
 	var missing := _get_missing()
 	if missing.is_empty():
 		return thanks_text
-	if not _talked:
-		_talked = true
+	if not newly_done.is_empty():
+		# Se completó algún paso ahora: es la primera vez que le hablás.
 		return quest_text
 	# join une la lista con comas: "Hongo ×1, Pepita de oro ×2".
 	return missing_text % ", ".join(missing)

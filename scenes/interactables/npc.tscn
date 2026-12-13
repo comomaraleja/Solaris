@@ -1,8 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://cmtc4ms2c2pjl"]
 
-[ext_resource type="Script" path="res://scripts/interaction/npc.gd" id="1"]
-[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb" id="2"]
-[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3"]
+[ext_resource type="Script" uid="uid://dsegcjm5aapcw" path="res://scripts/interaction/npc.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://bjp0p0csdqo1w" path="res://Placeholders/KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb" id="2"]
+[ext_resource type="Script" uid="uid://367f1vdp28gy" path="res://scripts/interaction/interactable.gd" id="3"]
 [ext_resource type="Resource" uid="uid://diaow4j4l5e1n" path="res://content/quests/ingredientes_hechizo.tres" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
@@ -11,22 +11,22 @@ height = 2.4
 [sub_resource type="SphereShape3D" id="Zone"]
 radius = 2.5
 
-[node name="NPC" type="StaticBody3D"]
+[node name="NPC" type="StaticBody3D" unique_id=1089891222]
 script = ExtResource("1")
 quest = ExtResource("4")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1182783626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 shape = SubResource("Body")
 
-[node name="Visual" type="Node3D" parent="."]
+[node name="Visual" type="Node3D" parent="." unique_id=1020338678]
 
-[node name="Mage" parent="Visual" instance=ExtResource("2")]
+[node name="Mage" parent="Visual" unique_id=1175602954 instance=ExtResource("2")]
 
-[node name="Interactable" type="Area3D" parent="."]
+[node name="Interactable" type="Area3D" parent="." unique_id=2050428276]
 script = ExtResource("3")
 prompt = "hablar"
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1780701627]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("Zone")

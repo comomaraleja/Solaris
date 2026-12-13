@@ -8,6 +8,11 @@
 [ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/table_medium.gltf" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/door.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/pickups/book.tscn" id="8"]
+[ext_resource type="Script" path="res://scripts/world/content_anchor.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/world/content_zone.gd" id="10"]
+
+[sub_resource type="BoxShape3D" id="ZoneCasa_box"]
+size = Vector3(8, 5, 8)
 
 [node name="House" type="Node3D"]
 
@@ -77,3 +82,27 @@ light_color = Color(1, 0.85, 0.65, 1)
 light_energy = 1.5
 shadow_enabled = true
 omni_range = 9.0
+
+[node name="AnchorCentro" type="Marker3D" parent="."]
+script = ExtResource("9")
+id = &"anchor.casa.centro"
+kind = &"zone_center"
+
+[node name="AnchorEntrada" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 6)
+script = ExtResource("9")
+id = &"anchor.casa.entrada"
+
+[node name="AnchorMesa" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.8)
+script = ExtResource("9")
+id = &"anchor.casa.mesa"
+kind = &"quest_marker"
+
+[node name="ZoneCasa" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+script = ExtResource("10")
+id = &"zone.casa"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ZoneCasa"]
+shape = SubResource("ZoneCasa_box")
