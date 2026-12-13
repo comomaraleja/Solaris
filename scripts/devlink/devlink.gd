@@ -37,6 +37,11 @@ func _ready() -> void:
 	_overlay = DebugOverlay.new()
 	add_child(_overlay)
 	World.zone_entered.connect(func(id): emit_event("zone_entered", {"id": String(id)}))
+	World.zone_exited.connect(func(id): emit_event("zone_exited", {"id": String(id)}))
+	# Cuando cambia el estado, se empuja un `state` (junto, si cambian varias cosas en el mismo frame).
+	GameState.inventory_changed.connect(func(_id, _n): _queue_state())
+	GameState.flag_set.connect(func(_f): _queue_state())
+	GameState.quest_step_completed.connect(func(_q, _s): _queue_state())
 	# `-- --goto=<id>`: arrancar el juego ya posicionado (lo usa el launcher, ver la spec 9.3).
 	if args.has("goto"):
 		_goto_on_start.call_deferred(StringName(args["goto"]))
@@ -90,13 +95,30 @@ func _handle(ws: WebSocketPeer, msg) -> void:
 			else:
 				_send(ws, "error", {"msg": "no sé dónde queda '%s'" % id}, req)
 		"inspect":
-			var state := GameState.snapshot()
-			state["player"] = World.snapshot()
-			_send(ws, "state", state, req)
+			_send(ws, "state", _full_state(), req)
 		"scenario":
 			_send(ws, "error", {"msg": "scenario todavía no está implementado (fase 6)"}, req)
 		var other:
 			_send(ws, "error", {"msg": "comando desconocido: '%s'" % other}, req)
+
+
+# El estado completo que se manda en `inspect` y en los `state` espontáneos.
+func _full_state() -> Dictionary:
+	var state := GameState.snapshot()
+	state["player"] = World.snapshot()
+	state["quest_status"] = GameState.quest_status()
+	return state
+
+
+var _state_queued := false
+
+func _queue_state() -> void:
+	if _state_queued:
+		return
+	_state_queued = true
+	await get_tree().process_frame
+	_state_queued = false
+	emit_event("state", _full_state())
 
 
 func _goto_on_start(id: StringName) -> void:

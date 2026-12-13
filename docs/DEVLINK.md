@@ -15,6 +15,10 @@
         └──── juego en debug ◀── WebSocket ───────┘   (ir a un lugar, ver el estado)
 ```
 
+## La web
+
+El Codex (la doc web) vive en [`docs-site/`](../docs-site/README.md) (Next + shadcn, empaquetable con Electron). Usa este mismo protocolo desde `docs-site/lib/devlink.ts`: conecta sola, reconecta si el juego se cierra y compara el `commit` del `hello` con el de los datos exportados.
+
 ## Probarlo en 2 minutos
 
 Requisitos: Godot 4.7, Node 22+ (para el cliente CLI).
@@ -82,8 +86,9 @@ Forma de todo comando de la web: `{"cmd": "...", "req": ..., ...campos}`.
 |---|---|---|
 | `hello` | `commit`, `dirty`, `version` | Al conectar. Si `commit` no coincide con el de `content.json`, la doc y el juego están desfasados. `dirty: true` = el juego corre con cambios sin commitear. |
 | `zone_entered` | `id` | El jugador entra a una `ContentZone`. |
+| `zone_exited` | `id` | El jugador sale de una `ContentZone`. |
 | `teleported` | `id`, `position` | Respuesta a `goto`. |
-| `state` | ver abajo | Respuesta a `inspect`. |
+| `state` | ver abajo | Respuesta a `inspect`. También lo manda el juego solo (con `req: null`) cuando cambia el inventario, un flag o el paso de una quest. |
 | `pong` | — | Respuesta a `ping`. |
 | `error` | `msg` | Comando inválido, id desconocido o sin ubicación. |
 
@@ -96,12 +101,20 @@ Respuesta de `inspect`:
     "flags": ["hechizo_conocido"],
     "inventory": { "item.hongo": 2 },
     "quests": { "quest.ingredientes_hechizo": "hablar_maga" },
-    "player": { "position": [0, 0.04, -20.75], "zone": "zone.casa", "anchor": "anchor.casa.mesa" }
+    "player": { "position": [0, 0.04, -20.75], "zone": "zone.casa", "anchor": "anchor.casa.mesa" },
+    "quest_status": {
+      "quest.ingredientes_hechizo": {
+        "status": "in_progress", "done_steps": 1, "total_steps": 2,
+        "current": { "step_id": "entregar_ingredientes", "description": "Juntar el libro, 2 hongos y 2 pepitas…", "anchor": "anchor.bosque.maga" }
+      }
+    }
   }
 }
 ```
 
-`flags`, `inventory` y `quests` tienen la forma de un escenario (spec 11.1); `player` es información de ubicación (`zone` es `""` si no está en ninguna).
+`quest_status` tiene una entrada por cada quest del contenido (no solo las empezadas). `status` es `not_started`, `in_progress` o `done`; `current` es el paso que toca hacer ahora (con la `description` del `QuestStep`) o `null` si la quest está completa. Las zonas se actualizan con la física, no al instante: tras un `goto`, el evento `zone_entered` llega uno o dos frames después.
+
+`flags`, `inventory` y `quests` tienen la forma de un escenario (spec 11.1); `player` y `quest_status` son información extra para la UI (`zone` es `""` si no está en ninguna).
 
 ### Seguridad
 
@@ -145,7 +158,7 @@ Reglas: los ids son únicos en todo el proyecto. Si una escena con un anchor se 
 | F8: reporte de bug con el estado capturado | Spec 11.2 |
 | Esquema `solaris://` y launcher (`--goto` ya existe) | Spec 9.3 |
 | `EditorPlugin` "abrir en editor" | Spec 9.4 |
-| Hook de React y botones "ir in-game" | Spec 10.1 (`docs-site/`) |
+| Vistas restantes de la web (grafo de quests, `/health`, escenarios) | Spec 10.2 (ver [docs-site/README.md](../docs-site/README.md)) |
 | Validador (`tools/validate/`) y CI | Spec sección 8 |
 | Render del mapa (`tools/render_map.gd`) | Spec 7.3 |
 

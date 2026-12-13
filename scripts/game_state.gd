@@ -98,6 +98,28 @@ func snapshot() -> Dictionary:
 	return {"flags": flag_list, "inventory": inv, "quests": quest_progress}
 
 
+## Estado de cada quest del contenido, para mostrar en la UI de debug. Por quest:
+## `status` ("not_started", "in_progress" o "done"), `done_steps` (cuántos pasos van),
+## `total_steps` y `current`: el paso que toca hacer ahora (`step_id`, `description`, `anchor`),
+## o null si la quest está completa.
+func quest_status() -> Dictionary:
+	var result := {}
+	for entity in Content.all():
+		var quest := entity as QuestData
+		if quest == null:
+			continue
+		var done := _last_done_index(quest) + 1
+		var current = null
+		if done < quest.steps.size():
+			var step := quest.steps[done]
+			current = {"step_id": String(step.step_id), "description": step.description, "anchor": String(step.anchor)}
+		result[String(quest.id)] = {
+			"status": "done" if done >= quest.steps.size() else ("in_progress" if done > 0 else "not_started"),
+			"done_steps": done, "total_steps": quest.steps.size(), "current": current,
+		}
+	return result
+
+
 func _requirements_met(step: QuestStep) -> bool:
 	for flag in step.requires_flags:
 		if not has_flag(flag):
