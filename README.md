@@ -53,6 +53,7 @@ tools/
   export.gd             Exporta contenido y mundo a build/*.json (para la doc)
   devlink_cli.mjs       Cliente de línea de comandos para probar DevLink
 docs/                   Spec de arquitectura, estado de la migración y guía de DevLink
+docs-site/              Doc web (Next + shadcn, empaquetable con Electron)
 Placeholders/           Modelos 3D provisorios (ver Créditos)
 ```
 
@@ -118,7 +119,14 @@ node tools/devlink_cli.mjs inspect                   # inventario, flags, quests
 godot --headless --path . --script tools/export.gd   # genera build/content.json y world_manifest.json
 ```
 
-La web todavía no existe; el protocolo, el export y los problemas comunes están en [docs/DEVLINK.md](docs/DEVLINK.md). En builds de release DevLink no hace nada.
+La web es **Solaris Codex**, en `docs-site/` (Next + shadcn; corre en localhost o como app de Electron):
+
+```bash
+cd docs-site && npm install
+npm run export && npm run dev      # http://localhost:3000, con el juego abierto en debug
+```
+
+El protocolo, el export y los problemas comunes están en [docs/DEVLINK.md](docs/DEVLINK.md); la web, en [docs-site/README.md](docs-site/README.md). En builds de release DevLink no hace nada.
 
 ## Trabajar en equipo
 

@@ -56,7 +56,7 @@ flowchart LR
   end
   X["Export (Godot headless)<br/>content.json · world_manifest.json"]
   V["Validar · indexar (Node)"]
-  P["Pokédex web (Next + shadcn)"]
+  P["Doc web (Next + shadcn)"]
   I["GitHub issues<br/>labels por ID"]
   J["Juego en debug<br/>autoload Content + DevLink"]
   C --> X
@@ -140,7 +140,7 @@ La lista es extensible: un tipo nuevo requiere su clase `Resource` y su entrada 
 │   ├── world_manifest.json
 │   ├── index.json
 │   └── map/
-└── docs-site/             # la pokédex (Next + shadcn)                                  (.gdignore)
+└── docs-site/             # la doc web (Next + shadcn)                                  (.gdignore)
 ```
 
 **Importante:** las carpetas que no son del juego (`docs-site/`, `tools/validate/`, `build/`) llevan un archivo `.gdignore` vacío. Sin él, Godot intenta importar todo lo que hay adentro, incluido `node_modules`.
@@ -420,11 +420,11 @@ Los mensajes son JSON. Cada comando puede llevar un campo `req` para correlacion
 
 ---
 
-## 10. Pokédex (`docs-site/`)
+## 10. Doc web (`docs-site/`)
 
 ### 10.1 Stack
 
-- **Next.js + shadcn/ui.**
+- **Next.js + shadcn/ui**, con export estático (`output: 'export'`): la misma salida se sirve en localhost y se empaqueta en **Electron** (protocolo `app://`). Ver [docs-site/README.md](../docs-site/README.md).
 - Grafos con React Flow o d3.
 - Modelos con three.js o `<model-viewer>` leyendo los `.glb`/`.gltf` del repo (el export informa la ruta del campo `model`).
 - Datos de entrada: `build/content.json`, `build/index.json`, `build/world_manifest.json` y `build/map/`.
@@ -435,8 +435,8 @@ Los mensajes son JSON. Cada comando puede llevar un campo `req` para correlacion
 | Ruta | Contenido |
 |---|---|
 | Buscador global (command palette) | Búsqueda por ID o nombre, para todas las entidades. |
-| `/e/<id>` | Página de entidad: datos, backlinks, ubicación en el mapa, issues abiertos, modelo 3D, botones de DevLink ("ir in-game", "abrir en editor") y "ver fuente" en GitHub. |
-| `/map?focus=<id>` | Mapa con pins de anchors, zonas e issues. Click en un pin → entidad o "ir in-game". |
+| `/entity/?id=<id>` | Página de entidad (id por query string, no por ruta: el export estático no genera rutas de ids que cambian): datos, backlinks, ubicación en el mapa, issues abiertos, modelo 3D, botones de DevLink ("ir in-game", "abrir en editor") y "ver fuente" en GitHub. |
+| `/map/?focus=<id>` | Mapa con pins de anchors, zonas e issues. Click en un pin → entidad o "ir in-game". |
 | `/quests/<id>` | Grafo de pasos con requisitos y efectos. Cada paso tiene "probar este paso" (carga un escenario). |
 | `/scenarios/<id>` | Estado del escenario y botón para cargarlo en el juego. |
 | `/health` | Reporte de la CI: referencias rotas, warnings de alcanzabilidad. |
@@ -497,8 +497,8 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 | Diseño de niveles | `scenes/`, anchors, zonas | Editor de Godot |
 | Narrativa / quests | `content/quests`, `content/npcs`, `content/dialogue` | Inspector de Godot (`.tres`) y archivos `.dialogue` |
 | Arte 3D | modelos, campo `model` de los ítems | Blender → `.glb` |
-| QA / análisis | issues, escenarios | Pokédex + DevLink + reporte desde el juego |
-| Gestión | issues, labels, esta spec | GitHub + pokédex |
+| QA / análisis | issues, escenarios | Doc web + DevLink + reporte desde el juego |
+| Gestión | issues, labels, esta spec | GitHub + doc web |
 
 **Flujos de referencia**
 
@@ -551,12 +551,12 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 
 **Hecho cuando:** romper una referencia o hacer una quest inalcanzable bloquea el merge con un mensaje claro.
 
-### Fase 4 — Pokédex mínima
+### Fase 4 — Doc web mínima
 
-- [ ] Proyecto `docs-site/` (Next + shadcn)
-- [ ] Buscador global (insensible a tildes)
-- [ ] Página de entidad con datos y backlinks
-- [ ] Mapa con pins de anchors
+- [x] Proyecto `docs-site/` (Next + shadcn)
+- [x] Buscador global (insensible a tildes)
+- [x] Página de entidad con datos y backlinks
+- [x] Mapa con pins de anchors
 - [ ] Issues por label en entidad y mapa
 - [ ] Deploy de preview por PR (D6)
 
@@ -568,7 +568,7 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 - [x] Comandos `ping`, `goto`, `inspect`
 - [x] Eventos `hello`, `zone_entered`
 - [ ] Handshake de versión con aviso de desfase (el juego ya manda `commit` en `hello`; falta el aviso en la web)
-- [ ] Hook de React para el cliente WebSocket + botones "ir in-game" en la doc
+- [x] Hook de React para el cliente WebSocket + botones "ir in-game" en la doc
 - [x] Overlay de debug con IDs
 - [ ] Esquema de URL + launcher (al menos en el SO principal del equipo)
 - [ ] `EditorPlugin` "abrir en editor" (`open_resource`, `open_scene`, `select_node`) y link "ver fuente" a GitHub
@@ -620,6 +620,8 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 | 2026-12-13 | — | `ContentZone` y `ContentAnchor` no usan autoloads: las zonas emiten señales y `World` se engancha; los anchors se encuentran por grupo | `tools/export.gd` carga esas clases antes de que existan los autoloads; además desacopla los nodos del registro |
 | 2026-12-13 | — | `goto` acepta también `npc.*` y `quest.*` (resuelve por `home` / anchor del primer paso) | La doc puede llevar al juego desde la página de cualquier entidad con ubicación |
 | 2026-12-13 | — | El avance de las quests vive en `GameState` (último paso completado por quest), no en los nodos | Es lo que permite `inspect` y, más adelante, capturar y aplicar escenarios |
+| 2026-12-14 | — | La web es un export estático de Next, con las entidades por query string (`/entity/?id=`), empaquetada con Electron sirviendo `out/` por `app://` | Una sola salida sirve en localhost y en escritorio; no hace falta servidor Node ni rutas generadas por id |
+| 2026-12-14 | — | `inspect` y los `state` empujados incluyen `quest_status` con el paso actual y su `description` | La UI de debug muestra qué toca hacer sin recalcular las reglas de las quests en la web |
 | 2026-12-13 | — | El export solo recorre las escenas raíz (las que ninguna otra instancia) | Evita duplicar los anchors de las sub-escenas y da su posición real en el mundo |
 
 ---
@@ -634,4 +636,4 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 - **Manifest del mundo:** `world_manifest.json`, generado desde las escenas.
 - **Índice:** `index.json`, con referencias inversas entre entidades.
 - **DevLink:** canal WebSocket local entre la doc y el juego (o el editor), solo en debug.
-- **Pokédex:** la documentación web del universo del juego.
+- **Codex (doc web):** la documentación web del universo del juego, `docs-site/`. Nombre de la app: "Solaris Codex".

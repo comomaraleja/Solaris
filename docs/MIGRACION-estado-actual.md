@@ -58,14 +58,15 @@ Hoy el contenido vive en scripts y en propiedades de escenas.
 - [x] **Overlay de debug** (F3) con `Label3D` sobre los anchors. La acción de input se registra por código solo en debug, no en `project.godot`.
 - [x] **Cliente de prueba** `tools/devlink_cli.mjs` (no estaba en la spec; permite probar DevLink sin la web).
 - [ ] **Acción de input `F8`** (reportar bug), fase 6.
-- [ ] **Cliente en la web** (hook de React) y botones "ir in-game".
+- [x] **Cliente en la web** (`docs-site/lib/devlink.ts` + provider de React) y botones "Ir in-game". Ver [docs-site/README.md](../docs-site/README.md).
+- [x] **`state` empujado por el juego** (cambios de inventario, flags y quests) y `quest_status` en `inspect`, con la `description` de cada paso (`QuestStep.description`).
 - [ ] **`EditorPlugin` "abrir en editor"** en `addons/devlink_editor/` (los plugins de editor tienen que vivir en `addons/`).
 - [ ] **Esquema de URL `solaris://`** y launcher. Ya existe `--goto=<id>` en el juego para que el launcher lo use.
 
 ## 6. Validación y doc
 
 - [ ] `tools/validate/` (Node/TS): formato de ID, NFC, unicidad, integridad referencial, índices, alcanzabilidad.
-- [ ] `docs-site/` con Next + shadcn.
+- [x] `docs-site/` con Next + shadcn (MVP: inicio, ficha de entidad, mapa, buscador, estado en vivo), empaquetable con Electron.
 - [ ] Convención de labels de GitHub (`npc:`, `zone:`, `quest:`, `anchor:`) creada en el repo.
 - [ ] Verificar que `core.precomposeunicode` esté en `true` en las máquinas del equipo (en esta ya lo está), para que los nombres de archivo con tilde o `ñ` no cambien de normalización entre sistemas.
 
@@ -75,7 +76,7 @@ Hoy el contenido vive en scripts y en propiedades de escenas.
 
 Hecho: los puntos 1 a 5 del lado del juego (estructura, contenido, export, DevLink con `ping`/`hello`/`inspect`/`goto`, anchors, zonas y `World`). Lo que sigue, en orden:
 
-1. **`docs-site/`** con el hook de React de DevLink y los botones "ir in-game" (cierra la fase 5).
+1. **Completar `docs-site/`**: grafo de quests, `/health`, issues por label y mapa renderizado (ver su README).
 2. **`tools/validate/`** y la **CI** (pasos 2 a 6 de la sección 8 de la spec): el export ya corre y devuelve código de error.
 3. **IDs estables para pickups** y **`Scenarios`** (fase 6), que habilitan "probar este paso" y el reporte de bug con F8.
 4. Decidir D2, D6, D7 y D8.
