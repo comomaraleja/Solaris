@@ -1,10 +1,10 @@
 # Solaris Codex (`docs-site/`)
 
-> El nombre de la app está en `lib/brand.ts` y en `build.productName` de `package.json` (sin tildes). La carpeta sigue llamándose `docs-site/` por la spec.
+> El nombre de la app está en `lib/brand.ts` y en `build.productName` de `package.json` (sin tildes). La carpeta sigue llamándose `docs-site/` por la arquitectura.
 
 Documentación web del universo del juego: buscar cualquier entidad, ver sus datos, quién la referencia y dónde está en el mapa, y —con el juego abierto en debug— ver el estado de la partida en vivo y llevar al jugador a un lugar con un click.
 
-Es **solo lectura**: no edita contenido (para eso está el Inspector de Godot). Diseño completo en [la spec](../docs/SPEC-arquitectura-contenido.md), sección 10; el protocolo con el juego, en [DEVLINK.md](../docs/DEVLINK.md).
+Es **solo lectura**: no edita contenido (para eso está el Inspector de Godot). Diseño en [ARQUITECTURA.md](../docs/ARQUITECTURA.md#codex-doc-web); para levantarla rápido, el [README principal](../README.md#doc-web-y-debug-solaris-codex); el protocolo con el juego, en [DEVLINK.md](../docs/DEVLINK.md).
 
 **Stack:** Next.js 16 (export estático) + React 19 + Tailwind 4 + shadcn/ui (`base-nova`) · empaquetable con Electron.
 
@@ -69,7 +69,7 @@ electron/main.cjs    proceso principal de Electron
 
 ## Pendiente
 
-- Vistas de la spec que faltan: `/quests/<id>` (grafo), `/scenarios/<id>`, `/health` (reporte de la CI), visor 3D de modelos e issues de GitHub por label.
-- Mapa renderizado (hoy es un esquema con las cajas de las zonas; spec 7.3).
+- Vistas que faltan (ver [ROADMAP](../docs/ROADMAP.md)): `/quests/<id>` (grafo), `/scenarios/<id>`, `/health` (reporte de validación), visor 3D de modelos e issues de GitHub por label.
+- Mapa renderizado (hoy es un esquema con las cajas de las zonas).
 - Firma de la app, ícono propio y auto-actualización.
 - `npm audit` reporta vulnerabilidades moderadas en `tar`/`glob`/`minimatch`, que vienen de `electron-builder` (herramienta de build, no viaja dentro de la app).

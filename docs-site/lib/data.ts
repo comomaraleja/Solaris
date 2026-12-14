@@ -25,7 +25,7 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 // Recorre todos los campos de cada entidad y toma como vínculo cualquier string que sea el id de
-// algo que existe (otra entidad, un anchor o una zona). Es el índice inverso de la spec (sección 8),
+// algo que existe (otra entidad, un anchor o una zona). Es el índice inverso de docs/ARQUITECTURA.md (Validación y CI),
 // calculado en el cliente hasta que exista el validador.
 function buildGraph(content: ContentJson, manifest: ManifestJson) {
   const known = (id: string) =>

@@ -1,7 +1,7 @@
-# DevLink y export: guía de uso
+# DevLink y export: referencia técnica
 
-> Cómo funciona el canal entre el juego y la doc web, cómo probarlo hoy (sin web) y qué contrato tiene que respetar la web cuando exista.
-> El diseño y el porqué están en [SPEC-arquitectura-contenido.md](SPEC-arquitectura-contenido.md) (secciones 7 y 9); este documento describe **lo que está implementado**.
+> Protocolo del canal entre el juego y la doc web, formato del export y problemas comunes. Describe **lo que está implementado**.
+> Para ponerlo en marcha: [README](../README.md#doc-web-y-debug-solaris-codex). Diseño y porqué: [ARQUITECTURA.md](ARQUITECTURA.md#devlink). Lo que falta: [ROADMAP.md](ROADMAP.md).
 
 ## Qué es
 
@@ -19,28 +19,11 @@
 
 El Codex (la doc web) vive en [`docs-site/`](../docs-site/README.md) (Next + shadcn, empaquetable con Electron). Usa este mismo protocolo desde `docs-site/lib/devlink.ts`: conecta sola, reconecta si el juego se cierra y compara el `commit` del `hello` con el de los datos exportados.
 
-## Probarlo en 2 minutos
+## Cliente de terminal
 
-Requisitos: Godot 4.7, Node 22+ (para el cliente CLI).
+`node tools/devlink_cli.mjs <ping|inspect|goto <id>|watch>` (`watch` imprime los eventos hasta Ctrl+C). Termina con código 1 si el juego responde `error` o no está abierto. Usa la variable `DEVLINK_PORT` si el puerto no es el 8765.
 
-1. Abrí el proyecto en Godot y jugá con **F5** (o `godot --path .`). En la consola de salida tiene que aparecer `DevLink: escuchando en ws://127.0.0.1:8765`.
-2. Desde otra terminal, en la raíz del proyecto:
-
-   ```bash
-   node tools/devlink_cli.mjs ping
-   node tools/devlink_cli.mjs inspect                    # estado: flags, inventario, quests, posición, zona
-   node tools/devlink_cli.mjs goto anchor.casa.mesa      # teletransporta al jugador
-   node tools/devlink_cli.mjs goto zone.casa
-   node tools/devlink_cli.mjs goto npc.maga              # usa el `home` del NPC
-   node tools/devlink_cli.mjs goto quest.ingredientes_hechizo
-   node tools/devlink_cli.mjs watch                      # imprime eventos (zone_entered...) hasta Ctrl+C
-   ```
-
-3. Dentro del juego, **F3** muestra el overlay de debug: el id de cada anchor flotando en el mundo y, en la esquina, la zona actual, el anchor más cercano y la posición.
-
-El CLI termina con código 1 si el juego responde `error` o no está abierto.
-
-### Argumentos de línea de comandos
+## Argumentos de línea de comandos
 
 Los que van después de `--` los lee el juego (`OS.get_cmdline_user_args()`):
 
@@ -67,7 +50,7 @@ Forma de todo comando de la web: `{"cmd": "...", "req": ..., ...campos}`.
 | `ping` | — | `pong` |
 | `goto` | `id` | `teleported` (`id`, `position`) o `error` |
 | `inspect` | — | `state` |
-| `scenario` | — | `error` (todavía no implementado, fase 6) |
+| `scenario` | — | `error` (todavía no implementado, ver [roadmap](ROADMAP.md)) |
 | *(otro)* | — | `error` ("comando desconocido") |
 
 `goto` acepta cualquiera de estos ids:
@@ -114,12 +97,12 @@ Respuesta de `inspect`:
 
 `quest_status` tiene una entrada por cada quest del contenido (no solo las empezadas). `status` es `not_started`, `in_progress` o `done`; `current` es el paso que toca hacer ahora (con la `description` del `QuestStep`) o `null` si la quest está completa. Las zonas se actualizan con la física, no al instante: tras un `goto`, el evento `zone_entered` llega uno o dos frames después.
 
-`flags`, `inventory` y `quests` tienen la forma de un escenario (spec 11.1); `player` y `quest_status` son información extra para la UI (`zone` es `""` si no está en ninguna).
+`flags`, `inventory` y `quests` tienen la forma de un escenario ([escenarios](ARQUITECTURA.md#escenarios-y-reporte-de-bugs)); `player` y `quest_status` son información extra para la UI (`zone` es `""` si no está en ninguna).
 
 ### Seguridad
 
 - Solo escucha en `127.0.0.1` y solo en builds de debug (en release el autoload queda inerte y no abre el puerto). Tampoco abre el puerto cuando corre una herramienta (`--script tools/...`).
-- Cualquier página abierta en el navegador puede intentar conectarse a ese puerto, por eso los comandos son pocos y no destructivos (mover al jugador, leer estado). Si se agregan comandos que cambien el estado del juego, sumar un token compartido en el primer mensaje (spec 9.5).
+- Cualquier página abierta en el navegador puede intentar conectarse a ese puerto, por eso los comandos son pocos y no destructivos (mover al jugador, leer estado). Si se agregan comandos que cambien el estado del juego, sumar un token compartido en el primer mensaje ([ARQUITECTURA](ARQUITECTURA.md#devlink)).
 - Chrome puede pedir permiso de "acceso a la red local" la primera vez que una página pública habla con `localhost`.
 
 ## Export
@@ -128,7 +111,7 @@ Respuesta de `inspect`:
 godot --headless --path . --script tools/export.gd
 ```
 
-- En un checkout limpio (por ejemplo en CI) correr antes `godot --headless --path . --import`, que genera `.godot/`.
+- En un checkout limpio (por ejemplo en una máquina nueva) correr antes `godot --headless --path . --import`, que genera `.godot/`.
 - Escribe `build/content.json` y `build/world_manifest.json` (ordenados por clave, para que los diffs sean estables). `build/` está en el `.gitignore`.
 - Termina con **código 1** si un recurso o escena no carga, si hay ids repetidos o si falta un id en un anchor/zona. Imprime los motivos con el prefijo `export:`.
 
@@ -139,28 +122,6 @@ godot --headless --path . --script tools/export.gd
 - `anchors["<id>"]`: `scene`, `node_path`, `position` `[x, y, z]` (global), `kind`, `zone` (id de la zona más chica que lo contiene, o `""`).
 - `zones["<id>"]`: `scene`, `node_path`, `aabb` `[[x, y, z] mínimo, [ancho, alto, largo]]`.
 - Solo se recorren las escenas **raíz** (las que ninguna otra instancia). Los anchors de una sub-escena (la casa dentro de `main.tscn`) aparecen una vez, con su posición real en el mundo y `scene` apuntando a la escena raíz.
-
-## Anchors y zonas: cómo agregar uno
-
-1. En la escena, agregá un nodo `ContentAnchor` (es un `Marker3D`; está en el diálogo "Crear nodo"). Completá `id` (`anchor.<zona>.<slug>`) y `kind` (`poi`, `spawn`, `quest_marker` o `zone_center`).
-2. Para una zona: nodo `ContentZone` (un `Area3D`) con un `CollisionShape3D` hijo de forma **BoxShape3D**, y su `id` (`zone.<slug>`). Tiene que existir el `ZoneData` correspondiente en `content/zones/`.
-3. Ubicá la **base** de la caja a la altura del piso: a donde lleva `goto zone.*` (si no hay un anchor `zone_center`) es el centro de la base.
-4. Corré el export y revisá que aparezca en `world_manifest.json`.
-
-Reglas: los ids son únicos en todo el proyecto. Si una escena con un anchor se instancia más de una vez, cambiá el `id` en cada instancia (si no, el export falla por duplicado).
-
-## Qué falta
-
-| Pendiente | Dónde está planeado |
-|---|---|
-| Comando `scenario` y autoload `Scenarios` (aplicar/capturar estados) | Spec fase 6 |
-| Ids estables para pickups (hace falta para restaurar qué se recogió) | Migración, sección 3 |
-| F8: reporte de bug con el estado capturado | Spec 11.2 |
-| Esquema `solaris://` y launcher (`--goto` ya existe) | Spec 9.3 |
-| `EditorPlugin` "abrir en editor" | Spec 9.4 |
-| Vistas restantes de la web (grafo de quests, `/health`, escenarios) | Spec 10.2 (ver [docs-site/README.md](../docs-site/README.md)) |
-| Validador (`tools/validate/`) y CI | Spec sección 8 |
-| Render del mapa (`tools/render_map.gd`) | Spec 7.3 |
 
 ## Problemas comunes
 

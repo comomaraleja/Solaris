@@ -7,7 +7,7 @@ extends Area3D
 ##
 ## Usa una forma de colisión BoxShape3D como hijo (CollisionShape3D). El id tiene
 ## que coincidir con un ZoneData de content/zones/.
-## Ver docs/SPEC-arquitectura-contenido.md, sección 7.1.
+## Ver docs/ARQUITECTURA.md, sección "Espacio: anchors y zonas".
 
 ## Identificador único en todo el proyecto, por ejemplo `zone.bosque`.
 @export var id: StringName

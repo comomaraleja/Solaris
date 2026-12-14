@@ -3,7 +3,7 @@ extends Resource
 ## Base de todo el contenido del juego (ítems, personajes, quests...).
 ##
 ## Cada entidad es un archivo .tres dentro de res://content/ y se edita en el Inspector.
-## El `id` sigue la convención `<tipo>.<slug>` (ver docs/SPEC-arquitectura-contenido.md, sección 4),
+## El `id` sigue la convención `<tipo>.<slug>` (ver docs/ARQUITECTURA.md, sección "Convención de IDs"),
 ## por ejemplo `item.hongo`. Una vez mergeado a main, un id no se cambia.
 
 ## Identificador único y estable, por ejemplo `item.engranaje_bronce`.

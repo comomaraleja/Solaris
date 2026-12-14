@@ -25,7 +25,7 @@ const KIND_COLOR: Record<string, string> = {
 const ZONE_COLORS = ["#38bdf8", "#f472b6", "#a3e635", "#fb923c", "#c084fc"];
 
 // Vista cenital del manifest: x del mundo → derecha, z → abajo (el norte, -Z, queda arriba).
-// Todavía no hay render del mapa (spec 7.3); esto dibuja las cajas de las zonas y los anchors.
+// Todavía no hay render del mapa (ver docs/ROADMAP.md); esto dibuja las cajas de las zonas y los anchors.
 function MapView({ world }: { world: World }) {
   const focus = useSearchParams().get("focus") ?? "";
   const { game, status, refresh } = useDevLink();

@@ -5,7 +5,7 @@ extends Marker3D
 ##
 ## Se coloca en el editor como cualquier nodo: casas de NPCs, puntos de quest, spawns.
 ## La doc y DevLink usan el id para llevar al jugador ahí (`goto`).
-## Ver docs/SPEC-arquitectura-contenido.md, sección 7.1.
+## Ver docs/ARQUITECTURA.md, sección "Espacio: anchors y zonas".
 
 ## Identificador único en todo el proyecto, por ejemplo `anchor.bosque.maga`.
 @export var id: StringName
