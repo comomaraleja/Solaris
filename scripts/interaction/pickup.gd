@@ -1,20 +1,16 @@
 extends Node3D
 ## Objeto que se agrega al inventario (GameState) al apretar E y desaparece.
 ##
-## Para hacer un ítem nuevo: duplicá una escena de scenes/interactables/pickups/,
-## cambiá el modelo y ajustá item_id y display_name en el Inspector.
-## Si es un tipo de ítem nuevo, sumalo también a GameState.ITEM_NAMES.
+## Para hacer un ítem nuevo: creá su ItemData en content/items/ (clic derecho > Nuevo recurso),
+## duplicá una escena de scenes/interactables/pickups/, cambiá el modelo y asignale el ítem en el Inspector.
 ##
 ## Estructura:
 ##   Pickup (este script)
 ##   ├─ Model        → el modelo 3D (es lo que gira y flota)
 ##   └─ Interactable → la zona donde aparece "Presioná E para agarrar..."
 
-## Identificador interno del ítem. Tiene que coincidir con una clave de
-## GameState.ITEM_NAMES y con lo que pide el NPC.
-@export var item_id := "item"
-## Nombre que se muestra al agarrarlo, por ejemplo "el libro" o "un hongo".
-@export var display_name := "el objeto"
+## El ítem que da (content/items/). Su id es lo que se guarda en el inventario.
+@export var item: ItemData
 ## Cuántas unidades suma al inventario.
 @export var amount := 1
 ## Si el modelo gira y flota para llamar la atención (útil para ítems tirados en el pasto).
@@ -34,7 +30,7 @@ var _time := 0.0
 
 func _ready() -> void:
 	# El aviso se arma con el nombre: "Presioná E para agarrar un hongo".
-	$Interactable.prompt = "agarrar %s" % display_name
+	$Interactable.prompt = "agarrar %s" % item.pickup_phrase
 	$Interactable.interacted.connect(_on_interacted)
 	# Cada pickup arranca en un punto distinto de la animación, así no flotan todos sincronizados.
 	_time = randf() * TAU
@@ -51,7 +47,7 @@ func _process(delta: float) -> void:
 
 
 func _on_interacted(_by: Node3D) -> void:
-	GameState.add_item(item_id, amount)
-	HUD.show_message("Conseguiste %s." % display_name, 2.5)
+	GameState.add_item(item.id, amount)
+	HUD.show_message("Conseguiste %s." % item.pickup_phrase, 2.5)
 	# queue_free() borra este nodo (y sus hijos) al final del frame: el ítem desaparece del mundo.
 	queue_free()

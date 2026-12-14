@@ -1,21 +1,20 @@
 # Solaris
 
-Juego 3D en tercera persona hecho con **Godot 4.5** y **GDScript**.
+Juego 3D en tercera persona hecho con **Godot 4.7** y **GDScript**. Por ahora es un prototipo: un mundo de prueba, un sistema de interacción genérico y una misión de recolección (una maga te pide ítems repartidos por el mapa y dentro de una casa).
 
-Por ahora es un prototipo: un mundo de prueba con un personaje que se mueve, un sistema de interacción genérico y una misión de recolección (un NPC te pide ítems repartidos por el mapa y dentro de una casa).
+El proyecto incluye **Solaris Codex**, una doc web que lee el contenido del juego (ítems, personajes, quests, mapa) y puede **llevar al juego abierto a cualquier lugar** con un click. Es la herramienta para revisar y probar lo que editás sin recorrer el mapa a pie.
 
-## Cómo abrir el proyecto
+## Poner el proyecto en marcha
 
-1. Instalá **Godot 4.5.1** (versión estándar, no la .NET): https://godotengine.org/download
-2. Cloná el repo:
+1. Instalá **Godot 4.7** (cualquier 4.7.x, versión estándar, no la .NET): https://godotengine.org/download
+2. Clonalo:
    ```bash
    git clone https://github.com/comomaraleja/Solaris.git
    ```
-3. Abrí Godot, elegí **Importar** y seleccioná el archivo `project.godot` de la carpeta clonada.
-4. La primera vez Godot importa todos los assets; puede tardar un rato.
-5. Apretá **F5** para jugar (corre la escena principal, `scenes/main.tscn`).
+3. En Godot, **Importar** y elegí el `project.godot` de la carpeta clonada. La primera vez importa todos los assets; puede tardar.
+4. **F5** para jugar.
 
-## Controles
+### Controles
 
 | Acción | Tecla |
 |---|---|
@@ -24,73 +23,68 @@ Por ahora es un prototipo: un mundo de prueba con un personaje que se mueve, un 
 | Mover la cámara | Mouse |
 | Interactuar | E |
 | Soltar el mouse | Esc (un clic lo vuelve a capturar) |
+| Overlay de debug (ids de anchors, zona actual) | F3 (solo en debug) |
 
-## Estructura
+## Doc web y debug (Solaris Codex)
 
-```
-scenes/
-  main.tscn             Escena principal (el mundo)
-  player.tscn           Jugador: cuerpo, modelo, cámara e Interactor
-  house.tscn            Casa con puerta, mesa y el libro
-  interactables/        Objetos con los que se interactúa (NPC, puerta, cubo de prueba)
-    pickups/            Ítems que se pueden agarrar
-  props/                Árboles y rocas con colisión
-  ui/hud.tscn           Interfaz: inventario, aviso "Presioná E" y diálogos
-scripts/
-  player.gd             Movimiento, cámara y animaciones del jugador
-  game_state.gd         Estado global (autoload): el inventario
-  kaykit_animations.gd  Carga las animaciones del pack KayKit en un personaje
-  auto_collision.gd     Genera colisión a partir de los modelos
-  camera_fade.gd        Desvanece los árboles cuando la cámara está cerca
-  interaction/          Sistema de interacción y objetos interactuables
-  ui/hud.gd             Lógica de la interfaz
-Placeholders/           Modelos 3D provisorios (ver Créditos)
+Requisitos: **Node 22+**. Una vez:
+
+```bash
+cd docs-site && npm install
 ```
 
-Los scripts tienen comentarios que explican cómo funcionan.
+Cada vez que quieras usarlo:
 
-### Sistema de interacción
-
-Para que cualquier objeto sea interactuable:
-
-1. Agregale un nodo hijo **Interactable** (Area3D) con un `CollisionShape3D`: esa forma define qué tan cerca tiene que estar el jugador.
-2. En el Inspector, completá **Prompt** (el texto que sigue a "Presioná E para ...").
-3. En el script del objeto, conectá la señal:
-   ```gdscript
-   func _ready():
-       $Interactable.interacted.connect(_on_interacted)
-
-   func _on_interacted(by):
-       print("¡Me usaron!")
+1. Jugá con **F5** desde Godot (el juego tiene que correr en debug para que la doc pueda conectarse).
+2. En otra terminal, desde `docs-site/`:
+   ```bash
+   npm run export && npm run dev     # abre http://localhost:3000
    ```
+   `npm run export` vuelve a leer el contenido del proyecto: repetilo si editaste algo.
+3. En el Codex buscá lo que sea con **⌘K** y usá **Ir in-game** para teletransportarte. El panel de estado muestra inventario, flags y en qué paso va cada quest.
 
-El **Interactor** del jugador detecta el objeto más cercano, muestra el aviso y lo activa con E.
+Sin la web, desde la terminal (en la raíz del proyecto):
 
-### Inventario
-
-`GameState` es un autoload accesible desde cualquier script:
-
-```gdscript
-GameState.add_item("hongo")       # suma 1
-GameState.get_count("hongo")      # cuántos hay
-GameState.has_item("hongo", 2)    # ¿hay al menos 2?
+```bash
+node tools/devlink_cli.mjs goto anchor.casa.mesa   # llevar al jugador a un lugar
+node tools/devlink_cli.mjs inspect                 # inventario, flags, quests, zona
 ```
 
-Para agregar un tipo de ítem nuevo: sumalo a `ITEM_NAMES` en `scripts/game_state.gd` y creá su escena en `scenes/interactables/pickups/` (podés duplicar una existente y cambiar el modelo y el `item_id`).
+Si algo no conecta: [problemas comunes](docs/DEVLINK.md#problemas-comunes). Para usar la doc como app de escritorio: [docs-site/README.md](docs-site/README.md).
+
+## ¿Qué toco yo?
+
+| Si trabajás en… | Tocás | Cómo |
+|---|---|---|
+| Textos y diálogos | `content/dialogue/*.dialogue` | [Guía de contenido](docs/GUIA-DE-CONTENIDO.md#agregar-un-npc-con-su-diálogo) |
+| Ítems, NPCs y quests | `content/**/*.tres` (Inspector de Godot) | [Guía de contenido](docs/GUIA-DE-CONTENIDO.md) |
+| Lugares del mapa (anchors, zonas) | Escenas en `scenes/` | [Guía de contenido](docs/GUIA-DE-CONTENIDO.md#agregar-un-anchor-o-una-zona) |
+| Código del juego | `scripts/` | [Arquitectura](docs/ARQUITECTURA.md) |
+
+## Documentación
+
+| Documento | Para qué sirve |
+|---|---|
+| [Guía de contenido](docs/GUIA-DE-CONTENIDO.md) | Recetas paso a paso: agregar un ítem, NPC, quest o lugar, y probarlo. Empezá por acá para editar contenido. |
+| [Arquitectura](docs/ARQUITECTURA.md) | Cómo está armado el proyecto y por qué: contenido, ids, estado de la partida, mundo, export. Para entender el diseño antes de tocar código. |
+| [DevLink](docs/DEVLINK.md) | Referencia técnica del canal entre el juego y la doc: protocolo, export, seguridad, problemas comunes. |
+| [Codex (`docs-site/`)](docs-site/README.md) | Desarrollo de la doc web y de la app de escritorio. |
+| [Roadmap](docs/ROADMAP.md) | Qué falta y en qué orden. |
+| [Log](docs/LOG.md) | Decisiones y hallazgos técnicos, escritos sobre todo para LLMs y para quien llega tarde. |
 
 ## Trabajar en equipo
 
-- **No subas la carpeta `.godot/`**: es caché local que Godot regenera solo (ya está en el `.gitignore`).
-- **Sí subí los archivos `.import` y `.uid`**: Godot los necesita para que las referencias entre archivos no se rompan.
-- Las escenas (`.tscn`) son texto, pero si dos personas editan la misma escena a la vez los conflictos son difíciles de resolver. Conviene avisar antes de tocar `main.tscn` o `player.tscn`.
-- Antes de hacer pull, guardá y cerrá las escenas abiertas en el editor; después de hacer pull, volvé a abrirlas.
+- **No subas `.godot/`**: es caché local (ya está en el `.gitignore`).
+- **Sí subí los `.import` y `.uid`**: Godot los necesita para no romper referencias.
+- Dos personas editando la misma escena (`.tscn`) a la vez generan conflictos difíciles. Avisá antes de tocar `main.tscn` o `player.tscn`.
+- Antes de hacer pull, guardá y cerrá las escenas abiertas; después, volvé a abrirlas.
+- Los ids (`item.hongo`, `anchor.casa.mesa`…) **no se cambian** una vez mergeados: ver [convención de ids](docs/ARQUITECTURA.md#convención-de-ids).
 
 ## Créditos
 
-Todos los modelos de `Placeholders/` son **CC0** (dominio público):
+Todos los modelos de `assets/models/placeholders/` son **CC0** (dominio público):
 
-- [KayKit Adventurers, Prototype Bits y Resource Bits](https://kaylousberg.com) — Kay Lousberg
-- [Stylized Nature MegaKit](https://quaternius.com) — Quaternius
-- Free 3D Modular Game Assets For Prototyping — Raphael Gonçalves (Rgsdev)
+- [KayKit Adventurers, Prototype Bits y Resource Bits](https://kaylousberg.com), de Kay Lousberg
+- [Stylized Nature MegaKit](https://quaternius.com), de Quaternius
 
-En el repo solo están los archivos que usa el juego (versiones glTF). Los packs completos, con FBX/OBJ, se descargan gratis desde los sitios de sus autores.
+En el repo solo están los archivos que usa el juego (glTF). Los packs completos se descargan gratis desde los sitios de sus autores.

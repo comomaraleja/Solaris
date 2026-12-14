@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b28b76ir62ewt"]
+
+[ext_resource type="PackedScene" path="res://assets/models/placeholders/KayKit_ResourceBits_1.0_FREE/Assets/gltf/Gold_Nugget_Large.gltf" id="1_htc4q"]
+[ext_resource type="Script" path="res://scripts/content/item_data.gd" id="2_n3gfd"]
+
+[resource]
+script = ExtResource("2_n3gfd")
+pickup_phrase = "una pepita de oro"
+model = ExtResource("1_htc4q")
+id = &"item.pepita"
+display_name = "Pepita de oro"
+description = "Una pepita de oro."

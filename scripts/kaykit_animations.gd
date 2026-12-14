@@ -13,8 +13,8 @@ class_name KayKitAnimations
 # Los archivos de animaciones del pack. preload los carga al compilar el script.
 # La clave ("general", "movement") es el prefijo con el que después se nombra cada animación.
 const LIBRARIES := {
-	"general": preload("res://Placeholders/KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_General.glb"),
-	"movement": preload("res://Placeholders/KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_MovementBasic.glb"),
+	"general": preload("res://assets/models/placeholders/KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_General.glb"),
+	"movement": preload("res://assets/models/placeholders/KayKit_Adventurers_2.0_FREE/Animations/gltf/Rig_Medium/Rig_Medium_MovementBasic.glb"),
 }
 
 ## Animaciones que se repiten en loop (en los archivos originales ninguna viene así).

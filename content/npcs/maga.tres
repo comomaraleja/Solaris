@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="NpcData" format=3 uid="uid://c3u01qsggtxho"]
+
+[ext_resource type="Script" uid="uid://dis7xgyqfgvmx" path="res://scripts/content/npc_data.gd" id="1_fqy5i"]
+
+[resource]
+script = ExtResource("1_fqy5i")
+home = &"anchor.bosque.maga"
+dialogue = &"dialogue.maga"
+id = &"npc.maga"
+display_name = "Maga"
+description = "Maga que necesita ingredientes para un hechizo."

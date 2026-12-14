@@ -64,6 +64,8 @@ var _was_on_floor := true
 
 # _ready() se ejecuta una sola vez, cuando el jugador aparece en la escena.
 func _ready() -> void:
+	# World y las zonas buscan al jugador por este grupo.
+	add_to_group(&"player")
 	# Evita que la cámara choque con la cápsula del propio jugador.
 	spring_arm.add_excluded_object(get_rid())
 	_set_mouse_look(true)

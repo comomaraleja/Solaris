@@ -1,16 +1,16 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/interaction/pickup.gd" id="1"]
-[ext_resource type="PackedScene" path="res://Placeholders/Stylized Nature MegaKit[Standard]/glTF/Mushroom_Common.gltf" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/placeholders/Stylized Nature MegaKit[Standard]/glTF/Mushroom_Common.gltf" id="2"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3"]
+[ext_resource type="Resource" uid="uid://y6a58w4fsn0s" path="res://content/items/hongo.tres" id="4"]
 
 [sub_resource type="SphereShape3D" id="Zone"]
 radius = 1.8
 
 [node name="Mushroom" type="Node3D"]
 script = ExtResource("1")
-item_id = "hongo"
-display_name = "un hongo"
+item = ExtResource("4")
 
 [node name="Model" parent="." instance=ExtResource("2")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0.3, 0)

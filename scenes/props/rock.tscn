@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://Placeholders/Stylized Nature MegaKit[Standard]/glTF/Rock_Medium_1.gltf" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/placeholders/Stylized Nature MegaKit[Standard]/glTF/Rock_Medium_1.gltf" id="1"]
 
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(2.8, 2, 2.6)
