@@ -141,6 +141,5 @@ Todos los modelos de `assets/models/placeholders/` son **CC0** (dominio público
 
 - [KayKit Adventurers, Prototype Bits y Resource Bits](https://kaylousberg.com) — Kay Lousberg
 - [Stylized Nature MegaKit](https://quaternius.com) — Quaternius
-- Free 3D Modular Game Assets For Prototyping — Raphael Gonçalves (Rgsdev)
 
 En el repo solo están los archivos que usa el juego (versiones glTF). Los packs completos, con FBX/OBJ, se descargan gratis desde los sitios de sus autores.
