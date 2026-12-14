@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c3pacqml55v2c"
+path="res://.godot/imported/maga.dialogue-86a2e07eb34e6f382af3a12994c08c27.tres"
+
+[deps]
+
+source_file="res://content/dialogue/maga.dialogue"
+dest_files=["res://.godot/imported/maga.dialogue-86a2e07eb34e6f382af3a12994c08c27.tres"]
+
+[params]
+
+defaults=true

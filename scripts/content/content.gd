@@ -24,6 +24,17 @@ func has_id(id: StringName) -> bool:
 	return _entities.has(id)
 
 
+## El diálogo `dialogue.<slug>`: el archivo content/dialogue/<slug>.dialogue (Dialogue Manager),
+## o null si no existe. Se carga por convención de nombre, no por el registro de entidades.
+func get_dialogue(id: StringName) -> DialogueResource:
+	var path := dialogue_path(id)
+	return load(path) as DialogueResource if ResourceLoader.exists(path) else null
+
+
+func dialogue_path(id: StringName) -> String:
+	return "%s/dialogue/%s.dialogue" % [ROOT, String(id).trim_prefix("dialogue.")]
+
+
 ## Todas las entidades cargadas.
 func all() -> Array:
 	return _entities.values()

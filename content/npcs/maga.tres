@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_fqy5i")
 home = &"anchor.bosque.maga"
+dialogue = &"dialogue.maga"
 id = &"npc.maga"
 display_name = "Maga"
 description = "Maga que necesita ingredientes para un hechizo."

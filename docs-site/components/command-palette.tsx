@@ -22,6 +22,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     if (!world) return [];
     const all: { id: string; name: string }[] = [
       ...Object.values(world.content.entities).map((e) => ({ id: e.id, name: e.display_name })),
+      ...Object.keys(world.content.dialogues).map((id) => ({ id, name: "" })),
       ...Object.keys(world.manifest.anchors).map((id) => ({ id, name: "" })),
       ...Object.keys(world.manifest.zones)
         .filter((id) => !(id in world.content.entities))

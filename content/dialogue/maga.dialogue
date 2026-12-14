@@ -1,0 +1,19 @@
+# Diálogo de la maga (id: dialogue.maga). El id sale del nombre del archivo.
+#
+# Lo arma scripts/interaction/npc.gd con el estado de la quest y se lo pasa como variables:
+#   all_delivered  ya tenés todo lo que pide
+#   first_visit    es la primera vez que le hablás (se completó algún paso ahora)
+#   missing_text   lo que falta, por ejemplo "Hongo ×1, Pepita de oro ×2"
+#
+# Ojo: como las variables las inyecta el script, el "Test dialogue" del editor de Dialogue Manager
+# no funciona con este archivo (falla con '"all_delivered" not found'). Se prueba jugando
+# o con DevLink (`goto npc.maga`).
+
+~ start
+if all_delivered
+	Maga: ¡Tenés todo! Muchísimas gracias, ya puedo hacer mi hechizo.
+elif first_visit
+	Maga: ¡Hola! Necesito ingredientes para un hechizo. Dejé mi libro sobre la mesa de la casa, y por el bosque hay hongos y pepitas de oro. ¿Me los traés?
+else
+	Maga: Todavía me falta: {{missing_text}}.
+=> END

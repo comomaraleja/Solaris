@@ -24,14 +24,14 @@ Hoy el contenido vive en scripts y en propiedades de escenas.
   - Los IDs actuales no tienen prefijo: pasan a `item.libro`, `item.hongo`, `item.pepita`.
   - Hoy conviven dos nombres por ítem: `ITEM_NAMES` ("Libro") y `display_name` del pickup ("el libro", "un hongo"). Los dos entran en `ItemData` (por ejemplo `display_name` y una frase para el aviso de recoger), porque en español el artículo depende del ítem.
 - [x] **Pickups** (`book.tscn`, `mushroom.tscn`, `gold_nugget.tscn`): reemplazar `item_id: String` y `display_name` por `@export var item: ItemData`.
-- [ ] **NPC** (`npc.gd`) — hecho: `NpcData`, `QuestData`, los ítems pedidos (`required_items()`) y el avance de la quest (vive en `GameState`, ya no en el nodo); falta mover los textos a diálogo (D2): hoy `wanted_items` (`{"libro": 1, "hongo": 2, "pepita": 2}`) y los tres textos (`quest_text`, `missing_text`, `thanks_text`) son exports del nodo, y la lógica de la quest está dentro del script del NPC.
-  - Crear `NpcData` para el personaje y `QuestData` con sus pasos y `ItemStack`.
-  - Los textos pasan a diálogo (D2) y `npc.gd` consulta la quest en vez de contener la lógica.
+- [x] **NPC** (`npc.gd`): usa `NpcData` y `QuestData`, los ítems pedidos salen de `required_items()`, el avance vive en `GameState` y los textos están en `content/dialogue/maga.dialogue` (Dialogue Manager). El script solo calcula el estado de la quest y se lo pasa al diálogo (`all_delivered`, `first_visit`, `missing_text`).
   - **La spec ya contempla cantidades** (`ItemStack`), porque esta quest pide 2 hongos y 2 pepitas.
 - [x] **Autoload `Content`** que cargue `res://content/` y exponga `get_entity(id)`, y registrarlo en `project.godot`.
 - [x] **Clases `Resource`:** `ContentEntity`, `ItemData`, `NpcData`, `QuestData`, `QuestStep`, `ItemStack`, `ZoneData`, `ScenarioData`.
 - [x] **D2 decidida:** Dialogue Manager.
-- [ ] Instalar el addon Dialogue Manager (`addons/dialogue_manager/`) y migrar los textos del NPC a `content/dialogue/`.
+- [x] **Dialogue Manager 4.2.0** instalado y habilitado (`addons/dialogue_manager/`, autoload `DialogueManager`). `Content.get_dialogue(id)` carga `content/dialogue/<slug>.dialogue`.
+- [ ] **Globo de diálogo propio:** hoy el texto sale por `HUD.show_message` (una línea por título). Para conversaciones largas o con opciones hay que armar un globo de diálogo (el addon trae uno de ejemplo).
+- [ ] **Validar que cada `NpcData.dialogue` exista** como archivo (paso 3 de la CI; el export ya incluye `dialogues` en `content.json`).
 
 ## 3. Estado de juego y mundo
 
@@ -80,5 +80,5 @@ Hecho: los puntos 1 a 5 del lado del juego (estructura, contenido, export, DevLi
 1. **Completar `docs-site/`**: grafo de quests, `/health`, issues por label y mapa renderizado (ver su README).
 2. **`tools/validate/`** y la **CI** (pasos 2 a 6 de la sección 8 de la spec): el export ya corre y devuelve código de error.
 3. **IDs estables para pickups** y **`Scenarios`** (fase 6), que habilitan "probar este paso" y el reporte de bug con F8.
-4. Instalar Dialogue Manager y migrar los textos del NPC (D2 decidida).
+4. Globo de diálogo (Dialogue Manager) si se necesitan conversaciones largas o con opciones.
 5. D7 (framework de tests): pospuesta, hace falta un sondeo. D6 y D8 resueltas.

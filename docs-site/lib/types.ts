@@ -29,9 +29,16 @@ export interface Entity {
   [field: string]: unknown;
 }
 
+/** Un diálogo (.dialogue de Dialogue Manager): el id sale del nombre del archivo. */
+export interface Dialogue {
+  file: string;
+  text: string;
+}
+
 export interface ContentJson {
   commit: string;
   entities: Record<string, Entity>;
+  dialogues: Record<string, Dialogue>;
 }
 
 export interface Anchor {

@@ -42,10 +42,11 @@ function Entity({ world }: { world: World }) {
   const entity = found.kind === "entity" ? found.entity : null;
   const anchor = world.manifest.anchors[id];
   const zone = world.manifest.zones[id];
+  const dialogue = found.kind === "dialogue" ? found.dialogue : null;
   const type = typeOf(id);
   const links = world.links.get(id) ?? [];
   const backlinks = world.backlinks.get(id) ?? [];
-  const file = entity?.file ?? anchor?.scene ?? zone?.scene;
+  const file = entity?.file ?? dialogue?.file ?? anchor?.scene ?? zone?.scene;
   const fields = entity ? Object.entries(entity).filter(([k]) => !HEADER_FIELDS.has(k) && !(type === "quest" && k === "steps")) : [];
   const inZone = zone ? Object.entries(world.manifest.anchors).filter(([, a]) => a.zone === id) : [];
 
@@ -76,6 +77,12 @@ function Entity({ world }: { world: World }) {
 
       {entity && type === "quest" && (
         <Section title="Pasos"><QuestSteps quest={entity} /></Section>
+      )}
+
+      {dialogue && (
+        <Section title="Texto del diálogo">
+          <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-sm">{dialogue.text}</pre>
+        </Section>
       )}
 
       {(anchor || zone) && (

@@ -1,4 +1,4 @@
-import type { Anchor, ContentJson, Entity, ManifestJson, Zone } from "./types";
+import type { Anchor, ContentJson, Dialogue, Entity, ManifestJson, Zone } from "./types";
 
 export interface World {
   content: ContentJson;
@@ -28,7 +28,8 @@ async function fetchJson<T>(url: string): Promise<T> {
 // algo que existe (otra entidad, un anchor o una zona). Es el índice inverso de la spec (sección 8),
 // calculado en el cliente hasta que exista el validador.
 function buildGraph(content: ContentJson, manifest: ManifestJson) {
-  const known = (id: string) => id in content.entities || id in manifest.anchors || id in manifest.zones;
+  const known = (id: string) =>
+    id in content.entities || id in content.dialogues || id in manifest.anchors || id in manifest.zones;
   const backlinks: World["backlinks"] = new Map();
   const links: World["links"] = new Map();
 
@@ -61,12 +62,14 @@ export type Resolved =
   | { kind: "entity"; entity: Entity }
   | { kind: "anchor"; id: string; anchor: Anchor }
   | { kind: "zone"; id: string; zone: Zone }
+  | { kind: "dialogue"; id: string; dialogue: Dialogue }
   | null;
 
 export function resolve(world: World, id: string): Resolved {
   if (id in world.content.entities) return { kind: "entity", entity: world.content.entities[id] };
   if (id in world.manifest.anchors) return { kind: "anchor", id, anchor: world.manifest.anchors[id] };
   if (id in world.manifest.zones) return { kind: "zone", id, zone: world.manifest.zones[id] };
+  if (id in world.content.dialogues) return { kind: "dialogue", id, dialogue: world.content.dialogues[id] };
   return null;
 }
 
@@ -88,7 +91,7 @@ export function entityTypes(world: World): string[] {
 }
 
 export const TYPE_LABELS: Record<string, string> = {
-  item: "Ítems", npc: "Personajes", quest: "Quests", zone: "Zonas", scenario: "Escenarios", anchor: "Anchors",
+  item: "Ítems", npc: "Personajes", quest: "Quests", zone: "Zonas", scenario: "Escenarios", anchor: "Anchors", dialogue: "Diálogos",
 };
 
 export function typeOf(id: string): string {

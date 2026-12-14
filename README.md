@@ -95,6 +95,8 @@ El avance de una quest vive acá y no en los nodos (por ejemplo, el NPC no recue
 
 Los ítems, personajes, quests y zonas son archivos `.tres` en `content/`, editables en el Inspector de Godot. El autoload `Content` los carga al arrancar: `Content.get_entity(&"item.hongo")`. La arquitectura completa está en [docs/SPEC-arquitectura-contenido.md](docs/SPEC-arquitectura-contenido.md) y lo que falta para llegar a ella, en [docs/MIGRACION-estado-actual.md](docs/MIGRACION-estado-actual.md).
 
+Los textos de los personajes están en `content/dialogue/<slug>.dialogue` (addon **Dialogue Manager**, archivos de texto plano; hay un editor en la pestaña "Dialogue" de Godot). El id sale del nombre del archivo (`maga.dialogue` es `dialogue.maga`) y el `NpcData` lo referencia en su campo `dialogue`. Ver `content/dialogue/maga.dialogue` como ejemplo: el diálogo elige el texto según variables que le pasa el script del NPC.
+
 Para agregar un tipo de ítem nuevo:
 
 1. En `content/items/`, clic derecho > **Nuevo recurso** > `ItemData`, y completá `id` (`item.<slug>`), nombre y frase para el aviso ("el libro", "un hongo").

@@ -132,7 +132,7 @@ godot --headless --path . --script tools/export.gd
 - Escribe `build/content.json` y `build/world_manifest.json` (ordenados por clave, para que los diffs sean estables). `build/` está en el `.gitignore`.
 - Termina con **código 1** si un recurso o escena no carga, si hay ids repetidos o si falta un id en un anchor/zona. Imprime los motivos con el prefijo `export:`.
 
-**`content.json`**: `{ commit, entities: { "<id>": {...} } }`. Cada entidad trae `type` (el prefijo del id), `file` (ruta `res://`) y todos sus campos `@export`. Las referencias a otras entidades se escriben como id; los modelos (`PackedScene`), como ruta; los sub-recursos (`ItemStack`, `QuestStep`), como objetos anidados.
+**`content.json`**: `{ commit, entities: { "<id>": {...} }, dialogues: { "dialogue.<slug>": { file, text } } }`. Cada entidad trae `type` (el prefijo del id), `file` (ruta `res://`) y todos sus campos `@export`. Las referencias a otras entidades se escriben como id; los modelos (`PackedScene`), como ruta; los sub-recursos (`ItemStack`, `QuestStep`), como objetos anidados.
 
 **`world_manifest.json`**: `{ commit, anchors, zones }`.
 

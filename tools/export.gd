@@ -4,7 +4,7 @@ extends SceneTree
 ##     godot --headless --path . --script tools/export.gd
 ##
 ## Escribe en build/:
-##   content.json         todas las entidades de res://content/, con sus campos @export
+##   content.json         las entidades de res://content/ (campos @export) y los diálogos (.dialogue, con su texto)
 ##   world_manifest.json  anchors y zonas de las escenas, con su posición en el mundo
 ##
 ## Termina con código distinto de cero si algo no carga o hay ids repetidos.
@@ -48,7 +48,18 @@ func _export_content() -> Dictionary:
 		data["type"] = String(entity.id).split(".")[0]
 		data["file"] = path
 		entities[String(entity.id)] = data
-	return {"entities": entities}
+	return {"entities": entities, "dialogues": _export_dialogues()}
+
+
+# Los .dialogue (Dialogue Manager) son texto plano: se exportan con su contenido para que la doc
+# los muestre. El id sale del nombre del archivo: maga.dialogue → dialogue.maga.
+func _export_dialogues() -> Dictionary:
+	var dialogues := {}
+	for path in _files("res://content/dialogue", ["dialogue"]):
+		dialogues["dialogue.%s" % path.get_file().get_basename()] = {
+			"file": path, "text": FileAccess.get_file_as_string(path),
+		}
+	return dialogues
 
 
 # Las propiedades @export (las de script) de un Resource, listas para JSON.

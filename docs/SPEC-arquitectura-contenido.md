@@ -97,7 +97,7 @@ Además, todo ID debe estar en **forma NFC** (`id === id.normalize('NFC')`): un 
 | `zone` | `zone.valle` | `content/zones/*.tres` (`ZoneData`) + `ContentZone` en escena |
 | `anchor` | `anchor.valle.molino` | `ContentAnchor` en escena |
 | `scenario` | `scenario.molino_paso3` | `content/scenarios/*.tres` (`ScenarioData`) |
-| `dialogue` | `dialogue.herrera` | `content/dialogue/` |
+| `dialogue` | `dialogue.herrera` | `content/dialogue/herrera.dialogue` (el id sale del nombre del archivo) |
 
 La lista es extensible: un tipo nuevo requiere su clase `Resource` y su entrada en esta tabla.
 
@@ -225,6 +225,12 @@ class_name QuestStep extends Resource   # sub-recurso, vive dentro del .tres de 
 ### 6.3 Narrativa
 
 No se inventa formato propio: se usa Dialogue Manager (archivos `.dialogue` de texto plano; decisión D2 en la sección 14). El archivo es texto, así que la doc también puede parsearlo y mostrarlo.
+
+- El id sale del nombre del archivo: `content/dialogue/maga.dialogue` es `dialogue.maga`. El `NpcData.dialogue` apunta a él.
+- `Content.get_dialogue(id)` devuelve el `DialogueResource`; el juego pide la línea con `DialogueManager.get_next_dialogue_line(recurso, "start", [estado])`.
+- **El diálogo decide qué decir; el código solo le pasa el estado** como variables (`extra_game_states`). Por ejemplo, el NPC de la maga calcula `all_delivered`, `first_visit` y `missing_text`, y el archivo `.dialogue` elige el texto con `if / elif / else`. Así el texto y sus ramas los edita narrativa sin tocar GDScript.
+- **Limitación asumida:** como las variables las inyecta el código, el botón "Test dialogue" del editor de Dialogue Manager no funciona con estos archivos (falla con `"all_delivered" not found`). Se prueban en el juego, que para eso tiene DevLink (`goto npc.maga`). Se renuncia al previsualizador del addon a favor de este patrón.
+- El export incluye cada diálogo, con su texto, en `content.json` (`dialogues`).
 
 ---
 
