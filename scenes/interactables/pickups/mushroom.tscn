@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/interaction/pickup.gd" id="1"]
-[ext_resource type="PackedScene" path="res://Placeholders/Stylized Nature MegaKit[Standard]/glTF/Mushroom_Common.gltf" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/placeholders/Stylized Nature MegaKit[Standard]/glTF/Mushroom_Common.gltf" id="2"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3"]
 [ext_resource type="Resource" uid="uid://y6a58w4fsn0s" path="res://content/items/hongo.tres" id="4"]
 

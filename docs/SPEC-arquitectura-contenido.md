@@ -123,12 +123,14 @@ La lista es extensible: un tipo nuevo requiere su clase `Resource` y su entrada 
 │   ├── quests/
 │   ├── zones/
 │   ├── scenarios/
-│   └── dialogue/          # .dialogue (ver D2)
+│   └── dialogue/          # .dialogue (Dialogue Manager)
 ├── scenes/
 ├── scripts/
 │   ├── content/           # clases Resource (ItemData, NpcData, QuestData…) + autoload Content
 │   └── devlink/           # autoload DevLink (solo debug)
-├── Placeholders/          # modelos provisorios (ver D8)
+├── assets/
+│   └── models/            # modelos 3D; los definitivos van acá
+│       └── placeholders/  # provisorios (CC0), hasta que haya arte propio (D8)
 ├── addons/
 │   └── devlink_editor/    # EditorPlugin "abrir en editor"
 ├── tools/
@@ -222,7 +224,7 @@ class_name QuestStep extends Resource   # sub-recurso, vive dentro del .tres de 
 
 ### 6.3 Narrativa
 
-No se inventa formato propio: se usa Dialogue Manager (archivos `.dialogue` de texto plano, ver **D2**). El archivo es texto, así que la doc también puede parsearlo y mostrarlo.
+No se inventa formato propio: se usa Dialogue Manager (archivos `.dialogue` de texto plano; decisión D2 en la sección 14). El archivo es texto, así que la doc también puede parsearlo y mostrarlo.
 
 ---
 
@@ -318,7 +320,7 @@ Se ejecuta en cada PR (GitHub Actions). Godot headless corre en la CI con el bin
 | 3 | Integridad referencial | lista de referencias rotas | sí |
 | 4 | Índices inversos | `index.json` | — |
 | 5 | Alcanzabilidad de quests | reporte | sí (errores) / no (warnings) |
-| 6 | Build de la doc + deploy de preview | URL de preview en el PR | sí, si falla |
+| 6 | Build de la doc | el build termina bien (sin deploy de preview por ahora, ver D6) | sí, si falla |
 
 El validador (pasos 2 a 5) es un programa de Node/TypeScript en `tools/validate/` que lee solo el JSON del paso 1.
 
@@ -505,8 +507,8 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 - **Agregar un NPC:**
   1. Crear el `NpcData` en `content/npcs/` (clic derecho → Nuevo recurso).
   2. Colocar su `ContentAnchor` en la escena.
-  3. Abrir el PR: la CI valida y genera la preview.
-  4. Revisar la página `/e/npc.<slug>` en la preview.
+  3. Abrir el PR: la CI valida y construye la doc.
+  4. Revisar la ficha `/entity/?id=npc.<slug>` en la doc local (`npm run dev`).
 - **Reportar un bug:** `F8` en el juego → issue prellenado → quien lo toma hace click en "cargar escenario".
 - **Revisar una quest:** abrir `/quests/<id>`, mirar el reporte de alcanzabilidad y probar cada paso con DevLink.
 
@@ -517,7 +519,7 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 ### Fase 0 — Acuerdos
 
 - [ ] Convención de IDs aprobada por el equipo (sección 4)
-- [ ] D2, D7 y D8 decididas
+- [ ] D7 decidida (pospuesta: falta un sondeo; D2, D6 y D8 ya están decididas, ver sección 14)
 - [x] Estructura del repo creada, con `.gdignore` donde corresponde
 - [x] Esta spec en `docs/` del repo
 
@@ -558,7 +560,7 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 - [x] Página de entidad con datos y backlinks
 - [x] Mapa con pins de anchors
 - [ ] Issues por label en entidad y mapa
-- [ ] Deploy de preview por PR (D6)
+- Deploy de preview por PR: descartado por ahora (D6; la doc es una dev tool self-hosted en modo dev)
 
 **Hecho cuando:** se busca cualquier entidad y se ve qué es, quién la referencia, dónde está y qué issues tiene.
 
@@ -598,10 +600,7 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 
 | ID | Pregunta | Opciones | Depende de / afecta |
 |---|---|---|---|
-| D2 | Formato de narrativa | Dialogue Manager (`.dialogue`, encaja con GDScript) · otro | Fase 1 |
-| D6 | Hosting de la doc y previews por PR | A definir (servicio con previews por PR) | Fase 4 |
-| D7 | Framework de tests | gdUnit4 · GUT | Fase 6 |
-| D8 | ¿Dónde viven los modelos definitivos? | Seguir en `Placeholders/` · mover a `assets/models/` cuando sean finales | Fase 1 |
+| D7 | Framework de tests | gdUnit4 · GUT. **Pospuesta:** hace falta un sondeo previo; se resuelve en otra tarea | Fase 6 |
 
 ---
 
@@ -620,6 +619,9 @@ Con una tecla se muestran los IDs como `Label3D` sobre cada `ContentAnchor` y el
 | 2026-12-13 | — | `ContentZone` y `ContentAnchor` no usan autoloads: las zonas emiten señales y `World` se engancha; los anchors se encuentran por grupo | `tools/export.gd` carga esas clases antes de que existan los autoloads; además desacopla los nodos del registro |
 | 2026-12-13 | — | `goto` acepta también `npc.*` y `quest.*` (resuelve por `home` / anchor del primer paso) | La doc puede llevar al juego desde la página de cualquier entidad con ubicación |
 | 2026-12-13 | — | El avance de las quests vive en `GameState` (último paso completado por quest), no en los nodos | Es lo que permite `inspect` y, más adelante, capturar y aplicar escenarios |
+| 2026-12-14 | D2 | Narrativa con Dialogue Manager (archivos `.dialogue`) | Texto plano que encaja con GDScript y que la doc puede parsear |
+| 2026-12-14 | D6 | La doc es una dev tool self-hosted, solo en modo dev (localhost o Electron); sin hosting ni previews por PR | Es una herramienta interna; si crece, se revisita |
+| 2026-12-14 | D8 | Los modelos viven en `assets/models/`; los placeholders se movieron a `assets/models/placeholders/` | Un lugar para los modelos definitivos, sin mezclarlos con los provisorios |
 | 2026-12-14 | — | La web es un export estático de Next, con las entidades por query string (`/entity/?id=`), empaquetada con Electron sirviendo `out/` por `app://` | Una sola salida sirve en localhost y en escritorio; no hace falta servidor Node ni rutas generadas por id |
 | 2026-12-14 | — | `inspect` y los `state` empujados incluyen `quest_status` con el paso actual y su `description` | La UI de debug muestra qué toca hacer sin recalcular las reglas de las quests en la web |
 | 2026-12-13 | — | El export solo recorre las escenas raíz (las que ninguna otra instancia) | Evita duplicar los anchors de las sub-escenas y da su posición real en el mundo |

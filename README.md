@@ -54,7 +54,7 @@ tools/
   devlink_cli.mjs       Cliente de línea de comandos para probar DevLink
 docs/                   Spec de arquitectura, estado de la migración y guía de DevLink
 docs-site/              Doc web (Next + shadcn, empaquetable con Electron)
-Placeholders/           Modelos 3D provisorios (ver Créditos)
+assets/models/           Modelos 3D; los provisorios están en placeholders/ (ver Créditos)
 ```
 
 Los scripts tienen comentarios que explican cómo funcionan.
@@ -137,7 +137,7 @@ El protocolo, el export y los problemas comunes están en [docs/DEVLINK.md](docs
 
 ## Créditos
 
-Todos los modelos de `Placeholders/` son **CC0** (dominio público):
+Todos los modelos de `assets/models/placeholders/` son **CC0** (dominio público):
 
 - [KayKit Adventurers, Prototype Bits y Resource Bits](https://kaylousberg.com) — Kay Lousberg
 - [Stylized Nature MegaKit](https://quaternius.com) — Quaternius

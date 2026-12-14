@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/interaction/pickup.gd" id="1"]
-[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Adventurers_2.0_FREE/Assets/gltf/spellbook_closed.gltf" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/placeholders/KayKit_Adventurers_2.0_FREE/Assets/gltf/spellbook_closed.gltf" id="2"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3"]
 [ext_resource type="Resource" uid="uid://cep8emjq4uutc" path="res://content/items/libro.tres" id="4"]
 

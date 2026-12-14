@@ -14,7 +14,7 @@
 - [x] **`.gitignore`:** agregar `build/`, `node_modules/` y la salida de Next (`.next/`).
 - [ ] **CI:** no hay `.github/`. Crear el workflow de PR con los pasos de la sección 8 de la spec (empezando por el paso 1: `godot --headless --import` + export).
 - [x] **README:** documentar la estructura nueva y el flujo para agregar contenido (reemplaza la sección "Inventario", que explicaba `ITEM_NAMES`). Agregadas también las secciones de mundo y de DevLink, y la guía [DEVLINK.md](DEVLINK.md).
-- [ ] Decidir **D8** (modelos en `Placeholders/` vs `assets/models/`).
+- [x] **D8:** los modelos van en `assets/models/`; `Placeholders/` pasó a `assets/models/placeholders/` (rutas de escenas, contenido, scripts y `.gitignore` actualizadas).
 
 ## 2. Contenido: de datos hardcodeados a Resources
 
@@ -30,7 +30,8 @@ Hoy el contenido vive en scripts y en propiedades de escenas.
   - **La spec ya contempla cantidades** (`ItemStack`), porque esta quest pide 2 hongos y 2 pepitas.
 - [x] **Autoload `Content`** que cargue `res://content/` y exponga `get_entity(id)`, y registrarlo en `project.godot`.
 - [x] **Clases `Resource`:** `ContentEntity`, `ItemData`, `NpcData`, `QuestData`, `QuestStep`, `ItemStack`, `ZoneData`, `ScenarioData`.
-- [ ] Decidir **D2** (Dialogue Manager) antes de migrar los textos del NPC.
+- [x] **D2 decidida:** Dialogue Manager.
+- [ ] Instalar el addon Dialogue Manager (`addons/dialogue_manager/`) y migrar los textos del NPC a `content/dialogue/`.
 
 ## 3. Estado de juego y mundo
 
@@ -79,4 +80,5 @@ Hecho: los puntos 1 a 5 del lado del juego (estructura, contenido, export, DevLi
 1. **Completar `docs-site/`**: grafo de quests, `/health`, issues por label y mapa renderizado (ver su README).
 2. **`tools/validate/`** y la **CI** (pasos 2 a 6 de la sección 8 de la spec): el export ya corre y devuelve código de error.
 3. **IDs estables para pickups** y **`Scenarios`** (fase 6), que habilitan "probar este paso" y el reporte de bug con F8.
-4. Decidir D2, D6, D7 y D8.
+4. Instalar Dialogue Manager y migrar los textos del NPC (D2 decidida).
+5. D7 (framework de tests): pospuesta, hace falta un sondeo. D6 y D8 resueltas.

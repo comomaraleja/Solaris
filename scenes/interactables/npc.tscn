@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cmtc4ms2c2pjl"]
 
 [ext_resource type="Script" uid="uid://dsegcjm5aapcw" path="res://scripts/interaction/npc.gd" id="1"]
-[ext_resource type="PackedScene" uid="uid://bjp0p0csdqo1w" path="res://Placeholders/KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb" id="2"]
+[ext_resource type="PackedScene" uid="uid://bjp0p0csdqo1w" path="res://assets/models/placeholders/KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb" id="2"]
 [ext_resource type="Script" uid="uid://367f1vdp28gy" path="res://scripts/interaction/interactable.gd" id="3"]
 [ext_resource type="Resource" uid="uid://diaow4j4l5e1n" path="res://content/quests/ingredientes_hechizo.tres" id="4"]
 

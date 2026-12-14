@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b28b76ir62ewt"]
 
-[ext_resource type="PackedScene" path="res://Placeholders/KayKit_ResourceBits_1.0_FREE/Assets/gltf/Gold_Nugget_Large.gltf" id="1_htc4q"]
+[ext_resource type="PackedScene" path="res://assets/models/placeholders/KayKit_ResourceBits_1.0_FREE/Assets/gltf/Gold_Nugget_Large.gltf" id="1_htc4q"]
 [ext_resource type="Script" path="res://scripts/content/item_data.gd" id="2_n3gfd"]
 
 [resource]

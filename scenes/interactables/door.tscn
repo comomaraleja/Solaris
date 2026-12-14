@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/interaction/door.gd" id="1"]
-[ext_resource type="PackedScene" path="res://Placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/Door_A.gltf" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/placeholders/KayKit_Prototype_Bits_1.1_FREE/Assets/gltf/Door_A.gltf" id="2"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3"]
 
 [sub_resource type="BoxShape3D" id="Panel"]
